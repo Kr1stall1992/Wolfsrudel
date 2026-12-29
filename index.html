@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knobelstrafen</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f3f5f7;--fg:#1b2430;--mut:#667085;--card:#fff;--line:#dde2e8;--acc:#d62839;--on:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#14181e;--fg:#e8ecf1;--mut:#97a1ae;--card:#1d232b;--line:#2f3741;--acc:#ff5a6b;--on:#14181e;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px 14px 60px}
+h1{font:700 26px Georgia,"Times New Roman",serif;margin:0}h2{font:700 19px Georgia,serif;margin:22px 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 14px}
+nav a{padding:7px 13px;border-radius:8px;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card)}
+nav a.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+input,textarea{font:inherit;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);box-sizing:border-box}
+input[type=number]{width:84px}textarea{width:100%;min-height:160px}
+.row{display:grid;grid-template-columns:110px 28px 84px 84px 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.row.ab{opacity:.75}.zs{grid-column:1/-1;color:var(--mut);font-size:13px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr.t td{font-weight:700;border-top:2px solid var(--fg)}
+.big{height:460px}.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.mut{color:var(--mut)}.err{color:var(--acc);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:90px 28px 70px 70px}.row input[type=text]{grid-column:1/-1}}
+</style></head><body><main>
+<header><h1>Knobelstrafen</h1><div id="auth"></div></header>
+<nav id="nav"></nav><div id="msg" class="err"></div><div id="v">Lade …</div>
+<script>
+const SB_URL='https://lxuidxlbqdpoxeeqvhai.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4dWlkeGxicWRwb3hlZXF2aGFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjkxMzAsImV4cCI6MjExNDE0NTEzMH0.elMDbvE0XKozJwMXLo_3e-lVUpnFumaby-yNH5sOiak';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=v=>v.toLocaleString('de-DE',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' €';
+const r2=v=>Math.round(v*100)/100;
+const COL=['#e6194b','#4363d8','#f58231','#2e9e44','#911eb4','#17bece','#f032e6','#8b5a2b','#ffd400','#7f7f7f','#ff9eb5','#6b0f1a','#b0c4de'],DARK=[5,8,10,12];
+Chart.register(ChartDataLabels);
+let S={players:[],rules:[],evenings:[],fines:[],text:'',user:null},chart=null;
+const msg=t=>$('#msg').textContent=t||'';
+async function load(){
+ const q=t=>sb.from(t).select('*').range(0,9999).then(r=>{if(r.error)throw r.error;return r.data});
+ try{const [players,rules,evenings,fines,st]=await Promise.all(['players','rules','evenings','fines','settings'].map(q));
+  S={...S,players,rules,evenings,fines,text:(st.find(x=>x.key=='regeltext')||{}).value||''};
+  S.user=(await sb.auth.getSession()).data.session?.user||null;msg()}
+ catch(e){msg('Daten konnten nicht geladen werden: '+e.message)}
+}
+const factorAt=d=>(S.rules.filter(r=>r.valid_from<=d).sort((a,b)=>b.valid_from.localeCompare(a.valid_from))[0]||{absent_factor:0.5}).absent_factor;
+function header(){
+ $('#auth').innerHTML=S.user?'<span class="mut">Angemeldet </span><button id="lo">Abmelden</button>':'<button id="li">Anmelden zum Eintragen</button>';
+ if($('#lo'))$('#lo').onclick=async()=>{await sb.auth.signOut();await load();route()};
+ if($('#li'))$('#li').onclick=()=>{location.hash='#anmelden'};
+ const tabs=[['dashboard','Auswertung'],['erfassen','Abend eintragen'],['abende','Abende'],['regeln','Regeln']],h=location.hash.slice(1)||'dashboard';
+ $('#nav').innerHTML=tabs.map(t=>`<a href="#${t[0]}" class="${h==t[0]?'on':''}">${t[1]}</a>`).join('');
+}
+function route(){
+ header();const h=location.hash.slice(1)||'dashboard';
+ if(chart){chart.destroy();chart=null}
+ ({dashboard:dash,erfassen:erf,abende:abende,regeln:regeln,anmelden:login}[h]||dash)();
+}
+function login(){
+ $('#v').innerHTML='<div class="card"><h2>Anmelden</h2><p class="mut">Gemeinsamer Zugang der Eintragenden.</p><p><input id="em" type="email" placeholder="E-Mail" autocomplete="username"></p><p><input id="pw" type="password" placeholder="Passwort" autocomplete="current-password"></p><button class="p" id="go">Anmelden</button></div>';
+ $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
+  if(error)return msg('Anmeldung fehlgeschlagen: '+error.message);await load();location.hash='#erfassen'};
+}
+function dash(){
+ const ev=Object.fromEntries(S.evenings.map(e=>[e.id,e])),pn=Object.fromEntries(S.players.map(p=>[p.id,p.name])),tot={};
+ const years=[...new Set(S.evenings.map(e=>e.date.slice(0,4)))].sort();
+ if(!years.length){$('#v').innerHTML='<div class="card">Noch keine Abende. Trage den ersten Abend ein oder führe import.sql aus.</div>';return}
+ S.fines.forEach(f=>{const e=ev[f.evening_id];if(!e)return;const n=pn[f.player_id],y=e.date.slice(0,4);tot[n]=tot[n]||{};tot[n][y]=(tot[n][y]||0)+Number(f.amount)});
+ const sum=n=>Object.values(tot[n]).reduce((a,b)=>a+b,0),names=Object.keys(tot).sort((a,b)=>sum(b)-sum(a));
+ const val=(n,y)=>r2(tot[n][y]||0),yt=years.map(y=>names.reduce((s,n)=>s+val(n,y),0));
+ const RK=years.map(y=>names.map((n,i)=>({v:val(n,y),i,n})).sort((a,b)=>b.v-a.v)),RKT=names.map((_,k)=>RK.map(r=>r[k]));
+ const tp={id:'tp',afterDatasetsDraw(c){const{ctx,scales:{x,y}}=c;ctx.save();ctx.font='bold 13px system-ui';ctx.fillStyle=getComputedStyle(document.body).color;ctx.textAlign='center';
+  yt.forEach((t,i)=>ctx.fillText('Σ '+eur(t),x.getPixelForValue(i),y.getPixelForValue(t)-8));ctx.restore()}};
+ $('#v').innerHTML=`<h2>Einnahmen pro Jahr</h2><div class="card big"><canvas id="c"></canvas></div><div class="lg">${names.map((n,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${COL[i%13]};margin-right:5px"></i>${esc(n)}</span>`).join('')}</div>
+ <h2>Tabelle</h2><div class="card wrap"><table><tr><th>Person</th>${years.map(y=>`<th>${y}</th>`).join('')}<th>Gesamt</th></tr>
+ ${names.map(n=>`<tr><td>${esc(n)}</td>${years.map(y=>`<td>${val(n,y)?eur(val(n,y)):'–'}</td>`).join('')}<td><b>${eur(r2(sum(n)))}</b></td></tr>`).join('')}
+ <tr class="t"><td>Alle</td>${yt.map(t=>`<td>${eur(r2(t))}</td>`).join('')}<td>${eur(r2(yt.reduce((a,b)=>a+b,0)))}</td></tr></table></div>`;
+ const fg=getComputedStyle(document.body).color;
+ chart=new Chart($('#c'),{type:'bar',plugins:[tp],data:{labels:years,datasets:RKT.map((r,k)=>({data:r.map(x=>x.v),backgroundColor:r.map(x=>COL[x.i%13]),borderColor:getComputedStyle(document.body).backgroundColor,borderWidth:1}))},
+  options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>v+' €'}}},
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>RKT[c.datasetIndex][c.dataIndex].n+': '+eur(c.parsed.y)}},
+  datalabels:{color:c=>DARK.includes(RKT[c.datasetIndex][c.dataIndex].i)?'#111':'#fff',font:{size:10,weight:'bold'},display:c=>c.dataset.data[c.dataIndex]>=45,
+   formatter:(v,c)=>{const n=RKT[c.datasetIndex][c.dataIndex].n;return v>=100?[n,Math.round(v)]:n+' '+Math.round(v)}}}}});
+}
+function activeOn(d){return S.players.filter(p=>(!p.active_from||p.active_from<=d)&&(!p.active_to||p.active_to>=d))}
+function erf(){
+ if(!S.user){$('#v').innerHTML='<div class="card">Zum Eintragen musst du dich anmelden.</div>';return}
+ const today=new Date().toISOString().slice(0,10);
+ $('#v').innerHTML=`<div class="card"><p><label>Datum <input type="date" id="d" value="${today}"></label> <label>Ort <input type="text" id="pl" placeholder="optional"></label></p>
+ <p class="mut">Haken = war da. „Strafe“ = Spielstrafen (zählen für den Durchschnitt). „Zusatz“ = z. B. Material vergessen, auch für Abwesende.</p><div id="rows"></div><div id="sm" class="card"></div><button class="p" id="sv">Abend speichern</button></div>`;
+ const draw=()=>{const d=$('#d').value;$('#rows').innerHTML=activeOn(d).map(p=>`<div class="row" data-id="${p.id}"><b>${esc(p.name)}</b><input type="checkbox" class="da" checked><input type="number" class="sp" min="0" step="0.5" placeholder="Strafe"><input type="number" class="zu" min="0" step="0.5" placeholder="Zusatz"><input type="text" class="gr" placeholder="Grund Zusatz"><div class="zs"></div></div>`).join('');calc()};
+ $('#d').onchange=draw;$('#rows').oninput=calc;$('#rows').onchange=calc;$('#sv').onclick=save;draw();
+}
+function calc(){
+ const d=$('#d').value,f=factorAt(d),rows=[...document.querySelectorAll('.row')].map(el=>({el,id:+el.dataset.id,da:el.querySelector('.da').checked,sp:+el.querySelector('.sp').value||0,zu:+el.querySelector('.zu').value||0,gr:el.querySelector('.gr').value}));
+ const pr=rows.filter(r=>r.da),avg=pr.length?r2(pr.reduce((s,r)=>s+r.sp,0)/pr.length):0,z=r2(avg*f);
+ rows.forEach(r=>{r.el.classList.toggle('ab',!r.da);r.el.querySelector('.sp').disabled=!r.da;r.el.querySelector('.zs').textContent=r.da?'':`Nicht da: zahlt ${eur(z)} (${f==1?'voller':'halber'} Durchschnitt)`});
+ $('#sm').innerHTML=`Anwesend: <b>${pr.length}</b> · Durchschnitt: <b>${eur(avg)}</b> · Faktor ${f} · Abwesende zahlen <b>${eur(z)}</b>`;
+ return{rows,avg,f,z};
+}
+async function save(){
+ const d=$('#d').value;if(!d)return msg('Bitte ein Datum wählen.');
+ const{rows,avg,f,z}=calc();if(!rows.some(r=>r.da))return msg('Mindestens eine Person muss anwesend sein.');
+ if(S.evenings.some(e=>e.date==d)&&!confirm('Für dieses Datum gibt es schon einen Abend. Trotzdem speichern?'))return;
+ const e=await sb.from('evenings').insert({date:d,place:$('#pl').value||null,avg,factor:f}).select().single();
+ if(e.error)return msg('Speichern fehlgeschlagen: '+e.error.message);
+ const id=e.data.id,att=rows.map(r=>({evening_id:id,player_id:r.id,present:r.da})),fi=[];
+ rows.forEach(r=>{const b={evening_id:id,player_id:r.id};
+  if(r.da&&r.sp>0)fi.push({...b,amount:r.sp,kind:'spiel'});
+  if(!r.da&&z>0)fi.push({...b,amount:z,kind:'abwesend',reason:'Abwesenheit'});
+  if(r.zu>0)fi.push({...b,amount:r.zu,kind:'zusatz',reason:r.gr||null})});
+ const a=await sb.from('attendance').insert(att),b=fi.length?await sb.from('fines').insert(fi):{};
+ if(a.error||b.error)return msg('Teilweise gespeichert: '+(a.error||b.error).message);
+ await load();location.hash='#dashboard';
+}
+function abende(){
+ const pn=Object.fromEntries(S.players.map(p=>[p.id,p.name]));
+ $('#v').innerHTML=S.evenings.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>{
+  const fs=S.fines.filter(f=>f.evening_id==e.id),by={};fs.forEach(f=>{by[pn[f.player_id]]=(by[pn[f.player_id]]||0)+Number(f.amount)});
+  const zus=fs.filter(f=>f.kind=='zusatz').map(f=>`${esc(pn[f.player_id])}: ${eur(+f.amount)} ${esc(f.reason||'')}`);
+  return`<div class="card"><b>${e.date.split('-').reverse().join('.')}</b> ${esc(e.place||'')} <span class="mut">Ø ${e.avg!=null?eur(+e.avg):'–'}, Faktor ${e.factor??'–'}</span>
+  ${S.user?` <button data-del="${e.id}">Löschen</button>`:''}<div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${esc(n)} ${eur(r2(v))}`).join(' · ')}</div>${zus.length?`<div class="mut">Zusatz: ${zus.join('; ')}</div>`:''}</div>`}).join('')||'<div class="card">Noch keine Abende.</div>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Diesen Abend mit allen Strafen löschen?'))return;
+  const r=await sb.from('evenings').delete().eq('id',b.dataset.del);if(r.error)return msg(r.error.message);await load();abende()});
+}
+function regeln(){
+ const rs=S.rules.slice().sort((a,b)=>a.valid_from.localeCompare(b.valid_from));
+ $('#v').innerHTML=`<h2>Regeln</h2><div class="card">${S.user?`<textarea id="rt">${esc(S.text)}</textarea><p><button class="p" id="rs">Regeltext speichern</button></p>`:`<div style="white-space:pre-wrap">${esc(S.text)}</div>`}</div>
+ <h2>Strafe für Abwesende</h2><div class="card"><p class="mut">Faktor × Durchschnitt der Anwesenden. Gilt ab dem jeweiligen Datum.</p><ul>${rs.map(r=>`<li>ab ${r.valid_from.startsWith('1900')?'Anfang':r.valid_from.split('-').reverse().join('.')}: ${r.absent_factor==1?'voller':r.absent_factor==0.5?'halber':'Faktor '+r.absent_factor} Durchschnitt</li>`).join('')}</ul>
+ ${S.user?'<p><input type="date" id="rd"> <input type="number" id="rf" step="0.25" min="0" placeholder="Faktor"> <button id="ra">Neue Regel</button></p>':''}</div>`;
+ if(S.user){$('#rs').onclick=async()=>{const r=await sb.from('settings').upsert({key:'regeltext',value:$('#rt').value});r.error?msg(r.error.message):(msg(),load())};
+  $('#ra').onclick=async()=>{if(!$('#rd').value||$('#rf').value==='')return msg('Datum und Faktor angeben.');const r=await sb.from('rules').upsert({valid_from:$('#rd').value,absent_factor:+$('#rf').value});r.error?msg(r.error.message):(await load(),regeln())}}
+}
+window.onhashchange=route;
+load().then(route);
+</script></main></body></html>
