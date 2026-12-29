@@ -49,3 +49,12 @@ Diese Datei fasst die letzte gemeinsame Entwicklungsrunde chronologisch zusammen
 
 - Die zentralen UI-Änderungen erfolgten in `index.html`; Bedienhinweise wurden bei Bedarf in `README.md` ergänzt.
 - In der Entwicklungsrunde wurden wiederholt JavaScript-Syntax, Diff-Format und die lokale Vorschau geprüft. Ein Test auf einem echten Smartphone wurde nicht durchgeführt.
+
+## Entwicklung am 29.12.2026
+
+- Das Zahnrad-Symbol in der Kopfzeile wurde durch ein gleichmäßiges SVG ersetzt.
+- Die Startseiten-Buttons wurden für schmale Displays auf die verfügbare Breite begrenzt.
+- Die Nummerierung der Regeln wurde wiederhergestellt; die CSS-Grid-Darstellung hatte die Listenmarker ausgeblendet.
+- Datumsfeld und Regel-Popup wurden für Smartphones angepasst. Für das weiterhin überstehende Datumsfeld in Safari und Edge folgten zusätzliche Begrenzungen der nativen WebKit-Darstellung sowie ein eigenes Kalender-Icon. Die letzte CSS-Version wurde veröffentlicht; ein erneuter Test auf dem betroffenen Smartphone steht noch aus.
+- Ein animiertes, deutsches Spielleiter-Anleitungsvideo (16:9, etwa 1:46 Minuten) mit illustrativen App-Ansichten wurde erstellt. Sprechertext und SRT-Untertitel liegen separat bei; das MP4 hat keine eingesprochene Tonspur.
+- Ein Fragezeichen-Button zum Öffnen des Videos in der App wurde erwogen, aber auf Wunsch nicht umgesetzt.
