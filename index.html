@@ -6,31 +6,182 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--bg:#f3f5f7;--fg:#1b2430;--mut:#667085;--card:#fff;--line:#dde2e8;--acc:#d62839;--on:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#14181e;--fg:#e8ecf1;--mut:#97a1ae;--card:#1d232b;--line:#2f3741;--acc:#ff5a6b;--on:#14181e;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:14px 14px 60px}
-h1{font:700 26px Georgia,"Times New Roman",serif;margin:0}h2{font:700 19px Georgia,serif;margin:22px 0 8px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 14px}
-nav a{padding:7px 13px;border-radius:8px;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card)}
+:root{--bg:#f4f6f9;--fg:#202938;--mut:#697586;--card:#fff;--line:#e1e6ed;--acc:#c9233a;--on:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#141922;--fg:#edf1f7;--mut:#a1acbb;--card:#1d2531;--line:#343e4c;--acc:#ff6577;--on:#171c24;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+h1{font:750 27px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.04em;margin:0}h2{font:700 19px/1.3 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em;margin:25px 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 22px}
+nav a{padding:8px 14px;border-radius:999px;color:var(--mut);font-weight:600;text-decoration:none;border:1px solid transparent;background:transparent;transition:background .15s,color .15s,border-color .15s}
+nav a:hover{background:var(--card);color:var(--fg);border-color:var(--line)}
 nav a.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px rgb(22 34 51 / 4%)}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
-input,textarea{font:inherit;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);box-sizing:border-box}
+input,textarea,select{font:inherit;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);box-sizing:border-box}
 input[type=number]{width:84px}textarea{width:100%;min-height:160px}
-.row{display:grid;grid-template-columns:110px 28px 84px 84px 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.player-card{min-width:0;margin:0}
+.player-card h3{margin:0 0 8px;font-size:16px;line-height:1.4}
+.player-chart{height:245px}
+.payment-panel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.payment-panel h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:15px}
+.payment-list{display:grid;gap:6px}
+.payment-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer}
+.payment-person{display:flex;align-items:center;gap:9px;min-width:0}
+.payment-person input{accent-color:var(--acc)}
+.payment-status{color:var(--mut);font-size:13px}
+.fine-list{display:grid;gap:7px;margin:12px 0}
+.fine-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fine-row>span{min-width:0;overflow-wrap:anywhere}
+.pay-link{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.pay-link:hover{border-color:var(--acc);color:var(--acc)}
+.paypal-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.paypal-form input{flex:1;min-width:min(100%,260px)}
+.factor-form{display:grid;grid-template-columns:minmax(0,220px) minmax(0,160px) auto;gap:10px;align-items:end}
+.factor-form label{display:grid;gap:4px;font-weight:600}
+.factor-form input{width:100%;min-width:0}
+.paypal-message{flex:1 0 100%;min-height:1.5em;font-size:13px;font-weight:600}
+.paypal-message.success{color:#16803c}
+@media(prefers-color-scheme:dark){.paypal-message.success{color:#7ee0a4}}
+.rule-list{padding-left:30px}
+.rule-item{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rule-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.rule-actions button{padding:5px 9px;font-size:12px;white-space:nowrap}
+.rule-full{margin:0;padding:12px;border-radius:9px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.rule-message{min-height:1.5em;margin-top:8px;font-size:13px;font-weight:600}
+.rule-message.success{color:#16803c}
+@media(prefers-color-scheme:dark){.rule-message.success{color:#7ee0a4}}
+.rule-modal{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px}
+.rule-modal-backdrop{position:absolute;inset:0;background:rgb(0 0 0 / 62%)}
+.rule-dialog{position:relative;width:min(100%,720px);max-height:calc(100vh - 36px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 12px 40px rgb(0 0 0 / 28%)}
+.rule-dialog h3{margin:0 0 12px}
+.rule-dialog textarea{min-height:240px;resize:vertical}
+.rule-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.event-meta{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:12px;margin:0 0 16px}
+.event-meta label{display:grid;gap:4px;font-weight:600}
+.event-meta input{width:100%;min-width:0}
+.row-head,.row{display:grid;grid-template-columns:minmax(120px,1fr) 78px 92px 92px minmax(150px,1.3fr);gap:8px;align-items:center}
+.row-head{padding:0 0 7px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:650}
+.row{padding:8px 0;border-bottom:1px solid var(--line)}
+.entry-field{display:grid;gap:4px;min-width:0}
+.entry-field>span,.present-field>span{display:none}
+.row .entry-field input{width:100%;min-width:0}
+.row .present-field{display:flex;align-items:center;justify-content:center}
+.row .present-field input{width:18px;height:18px;margin:0}
 .row.ab{opacity:.75}.zs{grid-column:1/-1;color:var(--mut);font-size:13px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-size:12px;font-weight:650}th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:color-mix(in srgb,var(--bg) 70%,transparent)}
 tr.t td{font-weight:700;border-top:2px solid var(--fg)}
-.big{height:460px}.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.big{height:420px;padding:18px 18px 12px;overflow-x:auto}.overall-chart{position:relative;width:100%;height:100%}.chart-scroll-hint{display:none}
+.lg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.lg span{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.lg i{flex:0 0 10px;width:10px;height:10px;border-radius:50%}
+.dash-table{padding:0;overflow-x:auto}.dash-table table{min-width:max-content}.dash-table th,.dash-table td{padding:10px 13px}
+.dash-table th:first-child,.dash-table td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.dash-table tr.t td:first-child{background:var(--card)}
 .mut{color:var(--mut)}.err{color:var(--acc);font-weight:600}
-@media(max-width:560px){.row{grid-template-columns:90px 28px 70px 70px}.row input[type=text]{grid-column:1/-1}}
-</style></head><body><main>
-<header><h1>Knobelstrafen</h1><div id="auth"></div></header>
-<nav id="nav"></nav><div id="msg" class="err"></div><div id="v">Lade …</div>
+#gate-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:var(--bg)}
+.gate-card{width:min(100%,390px);margin:0}
+.gate-card p{color:var(--mut)}
+#gate-form{display:grid;gap:10px}
+#gate-password{width:100%;padding:10px}
+[hidden]{display:none!important}
+@media(max-width:560px){main{padding:16px 13px 44px}h1{font-size:24px}.event-meta,.factor-form{grid-template-columns:1fr;gap:10px}.row-head{display:none}.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0}.row>b{grid-column:1/-1;font-size:16px}.row .present-field{justify-content:flex-start;min-height:40px}.row .present-field>span,.row .entry-field>span{display:block;color:var(--mut);font-size:12px;font-weight:600}.row .present-field{grid-column:1;flex-direction:row;gap:6px}.row .entry-field{gap:4px}.row .reason-field{grid-column:1/-1}.big{height:340px;padding:12px 8px 8px}.overall-chart{min-width:680px}.chart-scroll-hint{display:block;margin:4px 0 10px;font-size:12px}.lg span{font-size:12px;padding:5px 8px}.player-chart{height:220px}.rule-actions{flex-wrap:wrap}.rule-dialog{padding:15px}.rule-dialog textarea{min-height:200px}}
+@media(max-width:380px){.payment-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.payment-status{grid-column:2;text-align:right}.pay-link{padding:5px 8px;font-size:12px}}
+:root{--bg:#10151d;--fg:#f4f6fa;--mut:#9ba9b9;--card:#171f2a;--line:#2c3949;--acc:#fa566a;--on:#210e13;color-scheme:dark}
+body{background:radial-gradient(ellipse at 75% -20%,#48212c 0,transparent 42%),var(--bg)}
+main{max-width:1180px;padding:28px 32px 64px}
+header.topbar{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:48px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--fg);text-decoration:none}
+.brand-logo{display:block;width:48px;height:48px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 3px 8px #0008)}
+.brand-title{font-size:14px;font-weight:800;letter-spacing:.11em}
+.brand-sub{display:block;color:var(--mut);font-size:11px;letter-spacing:.09em}
+nav.nav{display:flex;align-items:center;gap:6px;margin:0;padding:5px;border:1px solid var(--line);border-radius:999px;background:#111821}
+nav.nav a{padding:9px 13px;border:0;border-radius:999px;color:var(--mut);font-size:13px;font-weight:650;white-space:nowrap}
+nav.nav a:hover{border-color:transparent;background:#202a36;color:var(--fg)}
+nav.nav a.on{border-color:transparent;background:#2b3542;color:var(--fg)}
+#auth{display:flex;align-items:center;gap:8px}
+#auth .mut{color:var(--mut);font-size:12px}
+#auth button,#auth #li{padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#171f2a);color:var(--mut);font-size:13px;font-weight:650}
+.home-demo{margin:-27px 0 25px;color:#d4a9ae;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.home-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);align-items:center;gap:42px;padding:0 6px 40px}
+.home-eyebrow{display:flex;align-items:center;gap:9px;color:#ff8793;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.home-eyebrow:before{content:"";width:22px;height:1px;background:var(--acc)}
+.home-title{max-width:680px;margin:17px 0 14px;font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.055em}
+.home-title em{color:var(--acc);font-style:normal}
+.home-intro{max-width:580px;margin:0;color:#aab5c2;font-size:17px;line-height:1.65}
+.home-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:27px}
+.home-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--fg);font-size:14px;font-weight:700;text-decoration:none}
+.home-button:hover{border-color:#657487}
+.home-button.primary{border-color:var(--acc);background:linear-gradient(135deg,#fa7180,#db334d);color:#210e13;box-shadow:0 8px 26px #e13a4a30}
+.home-arrow{font-size:18px;line-height:1}
+.home-note{display:flex;align-items:center;gap:10px;margin-top:22px;color:var(--mut);font-size:12px}
+.home-dot{width:8px;height:8px;border-radius:50%;background:#73d8a1;box-shadow:0 0 12px #73d8a180}
+.home-crest{position:relative;display:grid;place-items:center;width:min(100%,330px);aspect-ratio:1;margin:auto;border:1px solid #62313c;border-radius:50%;background:radial-gradient(circle,#34212a 0,#1d1b25 50%,#121821 72%);box-shadow:inset 0 0 55px #ff5b6d12,0 0 75px #df344010}
+.home-crest:before,.home-crest:after{position:absolute;border:1px solid #512b35;border-radius:50%;content:"";inset:13px}
+.home-crest:after{inset:28px;border-color:#392934}
+.home-crest-logo{position:relative;z-index:1;display:block;width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 5px 15px #0009)}
+.home-spark{position:absolute;top:17%;right:22%;color:#ffc5cb;font-size:15px}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:12px 0 15px}
+.home-section-head h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.home-section-head p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-stat{position:relative;overflow:hidden;min-height:139px;padding:19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#1b2430,#151c26)}
+.home-stat:after{position:absolute;top:-63px;right:-53px;width:130px;height:130px;border:1px solid #ffffff0b;border-radius:50%;box-shadow:0 0 0 16px #ffffff04,0 0 0 32px #ffffff03;content:""}
+.home-stat-label{color:var(--mut);font-size:11px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.home-stat-value{margin:12px 0 2px;font-size:31px;font-weight:780;line-height:1.1;letter-spacing:-.04em}
+.home-stat-value.small{font-size:21px}
+.home-stat-foot{color:#8190a1;font-size:12px}
+.home-stat-mark{position:absolute;right:17px;bottom:15px;color:#ff7584;font-size:19px}
+.home-lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:14px;margin-top:14px}
+.home-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.home-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
+.home-panel-title h2{margin:0;font-size:15px}
+.home-panel-title p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.home-quiet-link{color:#ff8793;font-size:12px;font-weight:700;text-decoration:none}
+.home-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:14px;height:145px;padding:0 4px 22px;border-bottom:1px solid var(--line)}
+.home-year{display:flex;height:100%;flex-direction:column;justify-content:end;align-items:center;gap:8px;min-width:0}
+.home-bar-value{color:#c4ced9;font-size:11px;font-weight:700;white-space:nowrap}
+.home-bar{width:min(100%,46px);min-height:8px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#fa7180,#c93149)}
+.home-year:first-child .home-bar{background:linear-gradient(180deg,#ff9aa4,#f0445c);box-shadow:0 0 20px #f0445c35}
+.home-year-label{color:var(--mut);font-size:11px}
+.home-activity{display:grid;gap:15px}
+.home-activity-row{display:flex;align-items:center;gap:12px}
+.home-activity-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:#1d2734;color:#ff8995;font-size:15px}
+.home-activity-copy{min-width:0;flex:1}
+.home-activity-copy b{display:block;overflow-wrap:anywhere;font-size:13px}
+.home-activity-copy span{color:var(--mut);font-size:11px}
+.home-activity-amount{font-size:13px;font-weight:750;white-space:nowrap}
+.home-empty{color:var(--mut);font-size:13px}
+@media(max-width:900px){header.topbar{gap:14px}.brand{flex:1}nav.nav{order:3;flex:0 1 auto;width:max-content;max-width:100%;justify-content:center;margin-inline:auto}#auth{order:2}}
+@media(max-width:760px){main{padding:20px 19px 44px}header.topbar{margin-bottom:43px}.home-hero{grid-template-columns:1fr;gap:24px;padding-bottom:32px}.home-crest{width:210px;grid-row:1}.home-hero-copy{grid-row:2}.home-lower{grid-template-columns:1fr}nav.nav{justify-content:flex-start;overflow-x:auto}}
+@media(max-width:560px){main{padding:16px 13px 44px}header.topbar{gap:12px;margin-bottom:37px}.brand{flex:1}nav.nav{width:100%;justify-content:flex-start;padding:4px}.home-demo{margin-top:-23px;font-size:10px}.home-hero{gap:20px;padding:0 2px 29px}.home-crest{width:158px}.home-title{font-size:41px}.home-intro{font-size:15px}.home-actions{display:grid;grid-template-columns:1fr;margin-top:21px}.home-button{width:100%}.home-stats{grid-template-columns:1fr;gap:9px}.home-stat{min-height:105px;padding:15px}.home-stat-value{margin-top:7px;font-size:27px}.home-section-head{align-items:flex-start;flex-direction:column}.home-panel{padding:16px}.home-bars{gap:7px;height:130px}.home-bar-value{font-size:10px}.home-lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){nav.nav{display:flex;flex:0 1 auto;flex-wrap:nowrap;gap:4px;width:max-content;max-width:100%;margin-inline:auto;padding:4px;border:1px solid var(--line);border-radius:999px;background:#111821;overflow-x:auto;scrollbar-width:none}nav.nav::-webkit-scrollbar{display:none}nav.nav a{display:block;flex:0 0 auto;min-height:0;padding:8px 11px;border:0;border-radius:999px;background:transparent;font-size:12px;text-align:center;white-space:nowrap}nav.nav a.on{border-color:transparent;background:#2b3542;color:var(--fg)}#auth{gap:6px}.auth-status{display:none}.auth-action{width:36px;height:36px}}
+.auth-action{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--fg);text-decoration:none}
+.auth-action:hover,.auth-action.on{border-color:#7a3945;background:#2a222a;color:#ff8793}
+.auth-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){.brand{gap:8px;min-width:0}.brand-logo{width:40px;height:40px}.brand-title{font-size:12px;letter-spacing:.08em}.brand-sub{font-size:10px}#auth{gap:5px}.auth-action{width:34px;height:34px}#auth button{padding:7px 9px;font-size:12px}}
+</style></head><body>
+<section id="gate-screen" aria-labelledby="gate-title">
+<form id="gate-form" class="card gate-card">
+<h1 id="gate-title">Kennwort erforderlich</h1>
+<p>Bitte gib das Kennwort ein, um die App zu öffnen.</p>
+<label for="gate-password">Kennwort</label>
+<input id="gate-password" type="password" autocomplete="current-password" required>
+<div id="gate-error" class="err" aria-live="polite"></div>
+<button class="p" type="submit">Öffnen</button>
+</form>
+</section>
+<main id="app" hidden>
+<header class="topbar">
+ <a class="brand" href="#start" aria-label="Wolfsrudel Startseite"><img class="brand-logo" src="wolfsrudel-logo.png" alt=""><span><span class="brand-title">WOLFSRUDEL</span><span class="brand-sub">KNOBELABENDE &amp; KASSE</span></span></a>
+ <nav id="nav" class="nav" aria-label="Hauptnavigation"></nav>
+ <div id="auth"></div>
+</header>
+<div id="msg" class="err"></div><div id="v">Lade …</div>
 <script>
 const SB_URL='https://lxuidxlbqdpoxeeqvhai.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4dWlkeGxicWRwb3hlZXF2aGFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjkxMzAsImV4cCI6MjExNDE0NTEzMH0.elMDbvE0XKozJwMXLo_3e-lVUpnFumaby-yNH5sOiak';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -40,61 +191,192 @@ const eur=v=>v.toLocaleString('de-DE',{minimumFractionDigits:v%1?2:0,maximumFrac
 const r2=v=>Math.round(v*100)/100;
 const COL=['#e6194b','#4363d8','#f58231','#2e9e44','#911eb4','#17bece','#f032e6','#8b5a2b','#ffd400','#7f7f7f','#ff9eb5','#6b0f1a','#b0c4de'],DARK=[5,8,10,12];
 Chart.register(ChartDataLabels);
-let S={players:[],rules:[],evenings:[],fines:[],text:'',user:null},chart=null;
+let S={players:[],rules:[],evenings:[],fines:[],payments:[],text:'',paypalPoolUrl:'',user:null},chart=null,playerCharts=[];
 const msg=t=>$('#msg').textContent=t||'';
+const INITIAL_RULES=[
+ 'Fotobuch vergessen 20€; Fotobuch verloren oder schwere Beschädigung 100€ in die Kasse + Neuanschaffung',
+ 'Rechtzeitige Absage für Knobeltermine mind. 4 Tage vorher mit guter Begründung -> Zahlung der Hälfte des Durchschnitts, sonst Durchschnitt',
+ 'Hauptspielleiter sind Moritz und Leon, falls beide nicht da sind – wird Max den Abend als Spielleiter durchführen',
+ 'Spielstrafen (Mehrwürfeln, zu früh aufdecken, etc.) sind immer Doppelbestrafungen',
+ 'Respektloses verhalten, entscheidung der Mehrheit, ob es Respektlos war -> Doppelbestrafung',
+ 'Equipment des Spielleiters darf ohne Erlaubnis nicht angefasst werden',
+ 'Würfel oder Becher auf den Boden fallen gelassen -> Doppelbestrafung',
+ 'Mitwürfeln, obwohl man raus ist -> Doppelbestrafung von demjenigen, der die Runde gewinnt',
+ 'Man darf nicht für einen anderen Mitspieler würfeln, Gastwürfe sind verboten -> Strich für beide',
+ 'Wird der Becher mit der Öffnung nach oben gestellt, ist der nächste dran. Becher mit der Öffnung nach unten gestellt, überlegt der Spieler noch',
+ 'Zu oft gewürfelt oder zu früh aufgedeckt -> Doppelbestrafung',
+ 'Vorsagen -> Doppelbestrafung',
+ 'Marxloh (5x6er) im ersten zahlt die nächste Runde',
+ 'Strafen sind bis zum nächsten Knobeltermin zu bezahlen, sonst 10€ Strafe und dann jede Woche 5€ Verzugszinsen oder man hält Absprache mit den Spielleitern',
+ 'Personalisierte Becher verlieren -> 50€ + Neuanschaffung',
+ 'Personalisierte Becher zum Knobeltermin vergessen -> 20€, wird der Becher vor Beginn der Runde noch organisiert -> 10€ Strafe',
+ 'Bei der Forderung eines Striches wird das Spiel pausiert und der aktuelle Spielleiter bestimmt, ob die Forderung regelkonform ist. Bei falscher Forderung bekommt der, der den Strich gefordert hat, einen Strich. In diesem Moment kann niemand runtergezählt werden.',
+ 'Die erste Runde des Abends beginnt der Älteste',
+ 'Während des Spiels darf man keinen Becher der Mitspieler berühren -> Doppelbestrafung',
+ 'Das Schütteln des Bechers nach dem Würfeln ist untersagt (jegliches Wackeln) -> Doppelbestrafung',
+ 'Zwei Mal hintereinander „Angst“ -> Doppelbestrafung',
+ 'Eine Knobelrunde darf auch außerplanmäßig gestartet werden, wenn mindestens die Hälfte des Wolfsrudels anwesend ist und mitspielt. Die übrigen zahlen nur die Hälfte des Durchschnitts.',
+ 'Zu Beginn einer jeden Runde kann der letzte Spieler, der nicht gewürfelt hat, heruntergezählt werden, sobald alle Spieler einmal am Tisch sitzen oder gesessen haben. Dabei zählt die Zeit, bis der Würfelbecher angefasst wird.'
+];
+const paypalHref=value=>{
+ try{
+  const u=new URL(String(value||'').trim()),host=u.hostname.toLowerCase();
+  return u.protocol==='https:'&&(host==='paypal.com'||host.endsWith('.paypal.com'))?u.href:'';
+ }catch(e){if(e instanceof TypeError)return '';throw e}
+};
 async function load(){
  const q=t=>sb.from(t).select('*').range(0,9999).then(r=>{if(r.error)throw r.error;return r.data});
  try{const [players,rules,evenings,fines,st]=await Promise.all(['players','rules','evenings','fines','settings'].map(q));
-  S={...S,players,rules,evenings,fines,text:(st.find(x=>x.key=='regeltext')||{}).value||''};
-  S.user=(await sb.auth.getSession()).data.session?.user||null;msg()}
+  S={...S,players,rules,evenings,fines,payments:[],text:(st.find(x=>x.key=='regeltext')||{}).value||'',paypalPoolUrl:String((st.find(x=>x.key=='paypal_pool_url')||{}).value||'')};
+  S.user=(await sb.auth.getSession()).data.session?.user||null;
+  if(!st.some(x=>x.key=='regeltext_seed_v1')){
+   const value=JSON.stringify(INITIAL_RULES);
+   S.text=value;
+   if(S.user){
+    const seeded=await sb.from('settings').upsert([{key:'regeltext',value},{key:'regeltext_seed_v1',value:'1'}]);
+    if(seeded.error)throw seeded.error;
+   }
+  }
+  if(S.user){const p=await q('evening_payments');S.payments=p}
+  msg()}
  catch(e){msg('Daten konnten nicht geladen werden: '+e.message)}
 }
 const factorAt=d=>(S.rules.filter(r=>r.valid_from<=d).sort((a,b)=>b.valid_from.localeCompare(a.valid_from))[0]||{absent_factor:0.5}).absent_factor;
 function header(){
- $('#auth').innerHTML=S.user?'<span class="mut">Angemeldet </span><button id="lo">Abmelden</button>':'<button id="li">Anmelden zum Eintragen</button>';
+ const h=location.hash.slice(1)||'start';
+ $('#auth').innerHTML=S.user?`<a class="auth-action ${h=='erfassen'?'on':''}" href="#erfassen" title="Abend eintragen" aria-label="Abend eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a><a class="auth-action ${h=='verwaltung'?'on':''}" href="#verwaltung" title="Verwaltung" aria-label="Verwaltung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.66 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a><span class="mut auth-status">Angemeldet</span><button id="lo">Abmelden</button>`:'<button id="li">Anmelden zum Eintragen</button>';
  if($('#lo'))$('#lo').onclick=async()=>{await sb.auth.signOut();await load();route()};
  if($('#li'))$('#li').onclick=()=>{location.hash='#anmelden'};
- const tabs=[['dashboard','Auswertung'],['erfassen','Abend eintragen'],['abende','Abende'],['regeln','Regeln']],h=location.hash.slice(1)||'dashboard';
+ const tabs=[['start','Start'],['dashboard','Auswertung'],['abende','Abende'],['regeln','Regeln']];
  $('#nav').innerHTML=tabs.map(t=>`<a href="#${t[0]}" class="${h==t[0]?'on':''}">${t[1]}</a>`).join('');
 }
 function route(){
- header();const h=location.hash.slice(1)||'dashboard';
+ header();const h=location.hash.slice(1)||'start';
  if(chart){chart.destroy();chart=null}
- ({dashboard:dash,erfassen:erf,abende:abende,regeln:regeln,anmelden:login}[h]||dash)();
+ playerCharts.forEach(c=>c.destroy());playerCharts=[];
+ ({start:home,dashboard:dash,erfassen:erf,abende:abende,regeln:regeln,verwaltung:verwaltung,anmelden:login}[h]||home)();
 }
 function login(){
  $('#v').innerHTML='<div class="card"><h2>Anmelden</h2><p class="mut">Gemeinsamer Zugang der Eintragenden.</p><p><input id="em" type="email" placeholder="E-Mail" autocomplete="username"></p><p><input id="pw" type="password" placeholder="Passwort" autocomplete="current-password"></p><button class="p" id="go">Anmelden</button></div>';
  $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
   if(error)return msg('Anmeldung fehlgeschlagen: '+error.message);await load();location.hash='#erfassen'};
 }
+function home(){
+ const currentYear=String(new Date().getFullYear());
+ const eveningById=new Map(S.evenings.map(e=>[String(e.id),e]));
+ const yearTotals=new Map([[currentYear,0]]),eveningTotals=new Map(),playerEveningTotals=new Map();
+ S.evenings.forEach(e=>{const year=String(e.date).slice(0,4);if(!yearTotals.has(year))yearTotals.set(year,0)});
+ S.fines.forEach(f=>{
+  const eveningId=String(f.evening_id),evening=eveningById.get(eveningId);
+  if(!evening)return;
+  const amount=Number(f.amount)||0,year=String(evening.date).slice(0,4);
+  yearTotals.set(year,(yearTotals.get(year)||0)+amount);
+  eveningTotals.set(eveningId,(eveningTotals.get(eveningId)||0)+amount);
+  const key=JSON.stringify([eveningId,String(f.player_id)]);
+  playerEveningTotals.set(key,(playerEveningTotals.get(key)||0)+amount);
+ });
+ const otherYears=[...yearTotals.keys()].filter(y=>y!==currentYear).sort((a,b)=>b.localeCompare(a));
+ const chartYears=[currentYear,...otherYears].slice(0,5);
+ const maxYearTotal=Math.max(0,...chartYears.map(y=>yearTotals.get(y)||0));
+ const bars=chartYears.map(y=>{
+  const amount=yearTotals.get(y)||0,height=maxYearTotal?Math.max(7,amount/maxYearTotal*100):7;
+  return`<div class="home-year"><span class="home-bar-value">${eur(r2(amount))}</span><span class="home-bar" style="height:${height}%"></span><span class="home-year-label">${esc(y)}</span></div>`;
+ }).join('');
+ const paid=new Set(S.payments.map(p=>JSON.stringify([String(p.evening_id),String(p.player_id)])));
+ let openAmount=0;const openPlayerIds=new Set();
+ if(S.user)for(const[key,amount]of playerEveningTotals){if(amount>0&&!paid.has(key)){openAmount+=amount;openPlayerIds.add(JSON.parse(key)[1])}}
+ const openPlayers=openPlayerIds.size;
+ const recent=S.evenings.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
+ const shortDate=value=>{
+  const[y,m,d]=String(value).split('-');
+  return new Date(Number(y),Number(m)-1,Number(d)).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+ };
+ const fullDate=value=>{
+  const[y,m,d]=String(value).split('-');
+  return new Date(Number(y),Number(m)-1,Number(d)).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+ };
+ const latest=recent[0];
+ const recentMarkup=recent.map(e=>`<div class="home-activity-row"><span class="home-activity-icon" aria-hidden="true">✦</span><div class="home-activity-copy"><b>Knobelabend · ${esc(e.place||'Ort nicht angegeben')}</b><span>${esc(fullDate(e.date))}</span></div><span class="home-activity-amount">${eur(r2(eveningTotals.get(String(e.id))||0))}</span></div>`).join('');
+ $('#v').innerHTML=`<p class="home-demo">Das Wolfsrudel · Knobelabend</p>
+ <section class="home-hero">
+  <div class="home-hero-copy"><div class="home-eyebrow">Knobelabende &amp; Kasse</div>
+   <h1 class="home-title">Ein Rudel.<br>Ein Abend.<br><em>Alles im Blick.</em></h1>
+   <p class="home-intro">Knobelabende, Regeln und Abrechnung an einem Ort. Schnell nachsehen, was los war – und bereit sein für den nächsten Abend.</p>
+   <div class="home-actions"><a class="home-button primary" href="#dashboard">Zur Auswertung <span class="home-arrow">↗</span></a><a class="home-button" href="${S.user?'#erfassen':'#abende'}">${S.user?'Abend eintragen':'Abende ansehen'} <span class="home-arrow">→</span></a></div>
+   <div class="home-note"><span class="home-dot"></span> Alles Wichtige zum Wolfsrudel auf einen Blick</div>
+  </div>
+  <div class="home-crest"><span class="home-spark" aria-hidden="true">✦</span><img class="home-crest-logo" src="wolfsrudel-logo.png" alt="Wolfsrudel-Logo"></div>
+ </section>
+ <section aria-labelledby="home-stats-title"><div class="home-section-head"><div><h2 id="home-stats-title">Das Jahr im Überblick</h2><p>Strafen und Zahlungsstand · ${esc(currentYear)}</p></div><a class="home-quiet-link" href="#dashboard">Zur ganzen Auswertung ↗</a></div>
+  <div class="home-stats">
+   <article class="home-stat"><div class="home-stat-label">Strafen dieses Jahr</div><div class="home-stat-value">${eur(r2(yearTotals.get(currentYear)||0))}</div><div class="home-stat-foot">über alle Knobelabende</div><span class="home-stat-mark" aria-hidden="true">↗</span></article>
+   <article class="home-stat"><div class="home-stat-label">Noch offen</div>${S.user?`<div class="home-stat-value">${eur(r2(openAmount))}</div><div class="home-stat-foot">${openPlayers===1?'1 Spieler mit offenem Betrag':`${openPlayers} Spieler mit offenen Beträgen`}</div>`:`<div class="home-stat-value small">Nur für Spielleiter</div><div class="home-stat-foot"><a class="home-quiet-link" href="#anmelden">Zum Zahlungsstand anmelden</a></div>`}<span class="home-stat-mark" aria-hidden="true">◷</span></article>
+   <article class="home-stat"><div class="home-stat-label">Letzter Knobelabend</div><div class="home-stat-value">${latest?esc(shortDate(latest.date)):'Noch keiner'}</div><div class="home-stat-foot">${latest?esc(latest.place||'Ort nicht angegeben'):'Der erste Abend wartet'}</div><span class="home-stat-mark" aria-hidden="true">✦</span></article>
+  </div>
+ </section>
+ <section class="home-lower" aria-label="Jahresverlauf und letzte Abende">
+  <article class="home-panel"><div class="home-panel-title"><div><h2>Jahresverlauf</h2><p>Strafen im Vergleich · aktuelles Jahr zuerst</p></div><a class="home-quiet-link" href="#dashboard">Details ↗</a></div>
+   <div class="home-bars" role="img" aria-label="Strafen pro Jahr, ${chartYears.join(', ')}">${bars}</div>
+  </article>
+  <article class="home-panel"><div class="home-panel-title"><div><h2>Letzte Abende</h2><p>Zuletzt eingetragene Knobelabende</p></div><a class="home-quiet-link" href="#abende">Alle Abende ↗</a></div>
+   <div class="home-activity">${recentMarkup||'<p class="home-empty">Noch keine Abende eingetragen.</p>'}</div>
+  </article>
+ </section>`;
+}
 function dash(){
  const ev=Object.fromEntries(S.evenings.map(e=>[e.id,e])),pn=Object.fromEntries(S.players.map(p=>[p.id,p.name])),tot={};
- const years=[...new Set(S.evenings.map(e=>e.date.slice(0,4)))].sort();
- if(!years.length){$('#v').innerHTML='<div class="card">Noch keine Abende. Trage den ersten Abend ein oder führe import.sql aus.</div>';return}
+ const currentYear=String(new Date().getFullYear());
+ const years=[...new Set(S.evenings.map(e=>e.date.slice(0,4)).filter(year=>year!==currentYear))].sort((a,b)=>b.localeCompare(a));
+ years.unshift(currentYear);
+ if(!S.evenings.length){$('#v').innerHTML='<div class="card">Noch keine Abende. Trage den ersten Abend ein oder führe import.sql aus.</div>';return}
  S.fines.forEach(f=>{const e=ev[f.evening_id];if(!e)return;const n=pn[f.player_id],y=e.date.slice(0,4);tot[n]=tot[n]||{};tot[n][y]=(tot[n][y]||0)+Number(f.amount)});
  const sum=n=>Object.values(tot[n]).reduce((a,b)=>a+b,0),names=Object.keys(tot).sort((a,b)=>sum(b)-sum(a));
  const val=(n,y)=>r2(tot[n][y]||0),yt=years.map(y=>names.reduce((s,n)=>s+val(n,y),0));
  const RK=years.map(y=>names.map((n,i)=>({v:val(n,y),i,n})).sort((a,b)=>b.v-a.v)),RKT=names.map((_,k)=>RK.map(r=>r[k]));
  const tp={id:'tp',afterDatasetsDraw(c){const{ctx,scales:{x,y}}=c;ctx.save();ctx.font='bold 13px system-ui';ctx.fillStyle=getComputedStyle(document.body).color;ctx.textAlign='center';
   yt.forEach((t,i)=>ctx.fillText('Σ '+eur(t),x.getPixelForValue(i),y.getPixelForValue(t)-8));ctx.restore()}};
- $('#v').innerHTML=`<h2>Einnahmen pro Jahr</h2><div class="card big"><canvas id="c"></canvas></div><div class="lg">${names.map((n,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${COL[i%13]};margin-right:5px"></i>${esc(n)}</span>`).join('')}</div>
- <h2>Tabelle</h2><div class="card wrap"><table><tr><th>Person</th>${years.map(y=>`<th>${y}</th>`).join('')}<th>Gesamt</th></tr>
+ $('#v').innerHTML=`<h2>Einnahmen pro Jahr</h2><div class="card big"><div class="overall-chart"><canvas id="c"></canvas></div></div><p class="chart-scroll-hint mut">Diagramm seitlich wischen, um alle Jahre zu sehen.</p><div class="lg" aria-label="Personen-Legende">${names.map((n,i)=>`<span><i style="background:${COL[i%13]}"></i>${esc(n)}</span>`).join('')}</div>
+ <h2>Tabelle</h2><div class="card wrap dash-table"><table><thead><tr><th>Person</th>${years.map(y=>`<th>${y}</th>`).join('')}<th>Gesamt</th></tr></thead><tbody>
  ${names.map(n=>`<tr><td>${esc(n)}</td>${years.map(y=>`<td>${val(n,y)?eur(val(n,y)):'–'}</td>`).join('')}<td><b>${eur(r2(sum(n)))}</b></td></tr>`).join('')}
- <tr class="t"><td>Alle</td>${yt.map(t=>`<td>${eur(r2(t))}</td>`).join('')}<td>${eur(r2(yt.reduce((a,b)=>a+b,0)))}</td></tr></table></div>`;
- const fg=getComputedStyle(document.body).color;
+ <tr class="t"><td>Alle</td>${yt.map(t=>`<td>${eur(r2(t))}</td>`).join('')}<td>${eur(r2(yt.reduce((a,b)=>a+b,0)))}</td></tr></tbody></table></div>
+ <h2>Jede Person im Jahresvergleich</h2><div class="player-grid" id="player-grid"></div>`;
  chart=new Chart($('#c'),{type:'bar',plugins:[tp],data:{labels:years,datasets:RKT.map((r,k)=>({data:r.map(x=>x.v),backgroundColor:r.map(x=>COL[x.i%13]),borderColor:getComputedStyle(document.body).backgroundColor,borderWidth:1}))},
   options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>v+' €'}}},
-  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>RKT[c.datasetIndex][c.dataIndex].n+': '+eur(c.parsed.y)}},
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${Math.round(c.parsed.y)}€ - ${RKT[c.datasetIndex][c.dataIndex].n}`}},
   datalabels:{color:c=>DARK.includes(RKT[c.datasetIndex][c.dataIndex].i)?'#111':'#fff',font:{size:10,weight:'bold'},display:c=>c.dataset.data[c.dataIndex]>=45,
-   formatter:(v,c)=>{const n=RKT[c.datasetIndex][c.dataIndex].n;return v>=100?[n,Math.round(v)]:n+' '+Math.round(v)}}}}});
+   formatter:(v,c)=>`${Math.round(v)}€ - ${RKT[c.datasetIndex][c.dataIndex].n}`}}}});
+ const personalTotals=new Map(S.players.map(p=>[String(p.id),Object.fromEntries(years.map(y=>[y,0]))]));
+ S.fines.forEach(f=>{
+  const e=ev[f.evening_id],values=personalTotals.get(String(f.player_id));
+  if(e&&values)values[e.date.slice(0,4)]=(values[e.date.slice(0,4)]||0)+Number(f.amount)
+ });
+ const people=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ $('#player-grid').innerHTML=people.map((p,i)=>{
+  const values=personalTotals.get(String(p.id)),amounts=years.map(y=>r2(values[y]||0));
+  return`<article class="card player-card"><h3>${esc(p.name)} – gesamt ${eur(r2(amounts.reduce((a,b)=>a+b,0)))}</h3><div class="player-chart"><canvas id="player-chart-${i}"></canvas></div></article>`
+ }).join('')||'<div class="card">Noch keine Personen vorhanden.</div>';
+ const labelColor=getComputedStyle(document.body).color,gridColor=getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+ people.forEach((p,i)=>{
+  const values=personalTotals.get(String(p.id)),amounts=years.map(y=>r2(values[y]||0));
+  playerCharts.push(new Chart($(`#player-chart-${i}`),{
+   type:'bar',
+   data:{labels:years,datasets:[{data:amounts,backgroundColor:COL[i%COL.length],borderRadius:5,borderSkipped:false,categoryPercentage:.78,barPercentage:.82}]},
+   options:{
+    responsive:true,maintainAspectRatio:false,layout:{padding:{top:28,right:8,left:8}},
+    scales:{x:{grid:{display:false},ticks:{color:getComputedStyle(document.body).color},border:{color:gridColor}},y:{beginAtZero:true,grid:{display:false},border:{display:false},ticks:{display:false}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>eur(c.parsed.y)}},
+     datalabels:{color:labelColor,anchor:'end',align:'top',offset:3,font:{size:11,weight:'bold'},display:c=>c.dataset.data[c.dataIndex]>0,formatter:v=>eur(v)}}
+   }
+  }))
+ });
 }
 function activeOn(d){return S.players.filter(p=>(!p.active_from||p.active_from<=d)&&(!p.active_to||p.active_to>=d))}
 function erf(){
- if(!S.user){$('#v').innerHTML='<div class="card">Zum Eintragen musst du dich anmelden.</div>';return}
+ if(!S.user){location.hash='#anmelden';return}
  const today=new Date().toISOString().slice(0,10);
- $('#v').innerHTML=`<div class="card"><p><label>Datum <input type="date" id="d" value="${today}"></label> <label>Ort <input type="text" id="pl" placeholder="optional"></label></p>
+ $('#v').innerHTML=`<div class="card"><div class="event-meta"><label>Datum<input type="date" id="d" value="${today}"></label><label>Ort<input type="text" id="pl" placeholder="optional"></label></div>
  <p class="mut">Haken = war da. „Strafe“ = Spielstrafen (zählen für den Durchschnitt). „Zusatz“ = z. B. Material vergessen, auch für Abwesende.</p><div id="rows"></div><div id="sm" class="card"></div><button class="p" id="sv">Abend speichern</button></div>`;
- const draw=()=>{const d=$('#d').value;$('#rows').innerHTML=activeOn(d).map(p=>`<div class="row" data-id="${p.id}"><b>${esc(p.name)}</b><input type="checkbox" class="da" checked><input type="number" class="sp" min="0" step="0.5" placeholder="Strafe"><input type="number" class="zu" min="0" step="0.5" placeholder="Zusatz"><input type="text" class="gr" placeholder="Grund Zusatz"><div class="zs"></div></div>`).join('');calc()};
+ const draw=()=>{const d=$('#d').value;$('#rows').innerHTML=`<div class="row-head"><span>Spieler</span><span>Anwesend</span><span>Strafe</span><span>Zusatz</span><span>Grund Zusatz</span></div>`+activeOn(d).map(p=>`<div class="row" data-id="${p.id}"><b>${esc(p.name)}</b><label class="present-field"><input type="checkbox" class="da" aria-label="Anwesend" checked><span>Da</span></label><label class="entry-field"><span>Strafe</span><input type="number" class="sp" aria-label="Strafe" min="0" step="0.5" placeholder="0"></label><label class="entry-field"><span>Zusatz</span><input type="number" class="zu" aria-label="Zusatz" min="0" step="0.5" placeholder="0"></label><label class="entry-field reason-field"><span>Grund Zusatz</span><input type="text" class="gr" aria-label="Grund Zusatz" placeholder="Grund Zusatz"></label><div class="zs"></div></div>`).join('');calc()};
  $('#d').onchange=draw;$('#rows').oninput=calc;$('#rows').onchange=calc;$('#sv').onclick=save;draw();
 }
 function calc(){
@@ -121,22 +403,157 @@ async function save(){
 }
 function abende(){
  const pn=Object.fromEntries(S.players.map(p=>[p.id,p.name]));
+ const paid=new Set(S.payments.map(p=>JSON.stringify([String(p.evening_id),String(p.player_id)])));
+ const poolLink=paypalHref(S.paypalPoolUrl);
  $('#v').innerHTML=S.evenings.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>{
-  const fs=S.fines.filter(f=>f.evening_id==e.id),by={};fs.forEach(f=>{by[pn[f.player_id]]=(by[pn[f.player_id]]||0)+Number(f.amount)});
+  const fs=S.fines.filter(f=>f.evening_id==e.id),totals=new Map();
+  fs.forEach(f=>{const id=String(f.player_id);totals.set(id,(totals.get(id)||0)+Number(f.amount))});
+  const rows=[...totals].map(([id,amount])=>({id,name:pn[id]||'Unbekannt',amount:r2(amount),key:JSON.stringify([String(e.id),id])})).filter(r=>r.amount>0).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const paidCount=rows.filter(r=>paid.has(r.key)).length,openTotal=rows.filter(r=>!paid.has(r.key)).reduce((sum,r)=>sum+r.amount,0);
   const zus=fs.filter(f=>f.kind=='zusatz').map(f=>`${esc(pn[f.player_id])}: ${eur(+f.amount)} ${esc(f.reason||'')}`);
+  const paymentPanel=rows.length
+   ?S.user
+    ?`<section class="payment-panel"><h3><span>Zahlungsstatus</span><span class="mut">${paidCount} bezahlt · ${rows.length-paidCount} offen · offen: ${eur(r2(openTotal))}</span></h3>
+     <div class="payment-list">${rows.map(r=>`<label class="payment-row"><span class="payment-person"><input type="checkbox" data-payment data-payment-evening="${esc(e.id)}" data-payment-player="${esc(r.id)}" ${paid.has(r.key)?'checked':''}><span>${esc(r.name)}</span></span><b>${eur(r.amount)}</b><span class="payment-status">${paid.has(r.key)?'Bezahlt':'Offen'}</span></label>`).join('')}</div>
+    </section>`
+    :`<p class="mut">Zum Verwalten des Zahlungsstatus bitte <a href="#anmelden">anmelden</a>.</p>`
+   :'';
+  const fineList=rows.length?`<div class="fine-list">${rows.map(r=>`<div class="fine-row"><span>${esc(r.name)} · ${eur(r.amount)}</span>${poolLink&&(!S.user||!paid.has(r.key))?`<a class="pay-link" href="${esc(poolLink)}" target="_blank" rel="noopener noreferrer">PayPal zahlen</a>`:''}</div>`).join('')}</div>`:'';
   return`<div class="card"><b>${e.date.split('-').reverse().join('.')}</b> ${esc(e.place||'')} <span class="mut">Ø ${e.avg!=null?eur(+e.avg):'–'}, Faktor ${e.factor??'–'}</span>
-  ${S.user?` <button data-del="${e.id}">Löschen</button>`:''}<div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${esc(n)} ${eur(r2(v))}`).join(' · ')}</div>${zus.length?`<div class="mut">Zusatz: ${zus.join('; ')}</div>`:''}</div>`}).join('')||'<div class="card">Noch keine Abende.</div>';
+  ${S.user?` <button data-del="${e.id}">Löschen</button>`:''}${fineList}${zus.length?`<div class="mut">Zusatz: ${zus.join('; ')}</div>`:''}${paymentPanel}</div>`}).join('')||'<div class="card">Noch keine Abende.</div>';
+ document.querySelectorAll('[data-payment]').forEach(input=>input.onchange=async()=>{
+  const isPaid=input.checked,eveningId=input.dataset.paymentEvening,playerId=input.dataset.paymentPlayer;
+  input.disabled=true;
+  const result=isPaid
+   ?await sb.from('evening_payments').upsert({evening_id:eveningId,player_id:playerId},{onConflict:'evening_id,player_id'})
+   :await sb.from('evening_payments').delete().eq('evening_id',eveningId).eq('player_id',playerId);
+  if(result.error){input.checked=!isPaid;input.disabled=false;return msg('Zahlungsstatus konnte nicht gespeichert werden: '+result.error.message)}
+  S.payments=S.payments.filter(p=>String(p.evening_id)!==eveningId||String(p.player_id)!==playerId);
+  if(isPaid)S.payments.push({evening_id:eveningId,player_id:playerId});
+  input.closest('.payment-row').querySelector('.payment-status').textContent=isPaid?'Bezahlt':'Offen';
+  input.disabled=false;msg();
+ });
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Diesen Abend mit allen Strafen löschen?'))return;
-  const r=await sb.from('evenings').delete().eq('id',b.dataset.del);if(r.error)return msg(r.error.message);await load();abende()});
+  const r=await sb.from('evenings').delete().eq('id',b.dataset.del);if(r.error)return msg(r.error.message);
+  const p=await sb.from('evening_payments').delete().eq('evening_id',b.dataset.del);
+  await load();abende();
+  if(p.error)msg('Abend gelöscht, Zahlungsstatus konnte aber nicht bereinigt werden: '+p.error.message)});
 }
-function regeln(){
+function ruleItems(value){
+ const raw=String(value||'');
+ if(!raw.trim())return[];
+ try{
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed)&&parsed.every(item=>typeof item==='string'))return parsed.map(item=>item.trim()).filter(Boolean);
+ }catch(e){if(!(e instanceof SyntaxError))throw e}
+ return raw.split(/\r?\n/).map(item=>item.trim()).filter(Boolean);
+}
+async function saveRuleItems(items){
+ const controls=[...document.querySelectorAll('#rules-card button,#rules-card input,#rules-card textarea')];
+ controls.forEach(control=>control.disabled=true);
+ try{
+  const {error}=await sb.from('settings').upsert({key:'regeltext',value:JSON.stringify(items)});
+  if(error)return error.message;
+  S.text=JSON.stringify(items);
+  return'';
+ }finally{controls.forEach(control=>control.disabled=false)}
+}
+function regeln(notice=''){
+ const items=ruleItems(S.text);
+ $('#v').innerHTML=`<h2>Regeln</h2><div class="card" id="rules-card">
+ ${S.user?'<p><button class="p" type="button" id="rule-add">+ Regel hinzufügen</button></p>':''}
+ ${items.length?`<ol class="rule-list">${items.map((item,i)=>{
+  return`<li class="rule-item"><div class="rule-full">${esc(item)}</div>${S.user?`<div class="rule-actions"><button type="button" data-rule-edit="${i}">Ändern</button><button type="button" data-rule-delete="${i}">Löschen</button></div>`:''}</li>`
+ }).join('')}</ol>`:'<p class="mut">Es sind noch keine Regeln eingetragen.</p>'}
+ <div id="rule-message" class="rule-message ${notice?'success':''}" role="status" aria-live="polite">${esc(notice)}</div>
+ ${S.user?`<div id="rule-modal" class="rule-modal" hidden>
+  <div class="rule-modal-backdrop" id="rule-modal-backdrop"></div>
+  <section class="rule-dialog" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title">
+   <h3 id="rule-modal-title">Regel hinzufügen</h3>
+   <label for="rule-text">Vollständiger Regeltext</label>
+   <textarea id="rule-text" rows="8"></textarea>
+   <div id="rule-modal-message" class="rule-message err" role="alert" aria-live="polite"></div>
+   <div class="rule-dialog-actions"><button type="button" id="rule-cancel">Abbrechen</button><button class="p" type="button" id="rule-save">Speichern</button></div>
+  </section>
+ </div>`:''}
+ </div>`;
+ if(!S.user)return;
+ let editingIndex=null;
+ const modal=$('#rule-modal'),textInput=$('#rule-text'),modalMessage=$('#rule-modal-message');
+ const closeModal=()=>{modal.hidden=true;editingIndex=null};
+ const openModal=index=>{
+  editingIndex=index;
+  $('#rule-modal-title').textContent=index===null?'Regel hinzufügen':`Regel ${index+1} ändern`;
+  textInput.value=index===null?'':items[index];
+  modalMessage.textContent='';
+  modal.hidden=false;textInput.focus();
+ };
+ $('#rule-add').onclick=()=>openModal(null);
+ $('#rule-cancel').onclick=closeModal;
+ $('#rule-modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)closeModal()};
+ modal.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeModal()}};
+ document.querySelectorAll('[data-rule-edit]').forEach(button=>button.onclick=()=>openModal(Number(button.dataset.ruleEdit)));
+ document.querySelectorAll('[data-rule-delete]').forEach(button=>button.onclick=async()=>{
+  if(!confirm('Diese Regel löschen?'))return;
+  const next=ruleItems(S.text);next.splice(Number(button.dataset.ruleDelete),1);
+  const error=await saveRuleItems(next);
+  if(error){const status=$('#rule-message');status.className='rule-message err';status.textContent='Regel konnte nicht gelöscht werden: '+error;return}
+  regeln('Regel gelöscht.');
+ });
+ $('#rule-save').onclick=async()=>{
+  const value=textInput.value.trim();
+  if(!value){modalMessage.textContent='Bitte den Regeltext eingeben.';return}
+  const next=ruleItems(S.text),isNew=editingIndex===null;
+  if(isNew)next.push(value);else next[editingIndex]=value;
+  const button=$('#rule-save');button.disabled=true;modalMessage.textContent='Speichere …';
+  const error=await saveRuleItems(next);
+  button.disabled=false;
+  if(error){modalMessage.textContent='Regel konnte nicht gespeichert werden: '+error;return}
+  closeModal();regeln(isNew?'Regel hinzugefügt.':'Regel gespeichert.');
+ };
+}
+function verwaltung(){
+ if(!S.user){$('#v').innerHTML='<div class="card">Für die Verwaltung bitte anmelden.</div>';return}
  const rs=S.rules.slice().sort((a,b)=>a.valid_from.localeCompare(b.valid_from));
- $('#v').innerHTML=`<h2>Regeln</h2><div class="card">${S.user?`<textarea id="rt">${esc(S.text)}</textarea><p><button class="p" id="rs">Regeltext speichern</button></p>`:`<div style="white-space:pre-wrap">${esc(S.text)}</div>`}</div>
- <h2>Strafe für Abwesende</h2><div class="card"><p class="mut">Faktor × Durchschnitt der Anwesenden. Gilt ab dem jeweiligen Datum.</p><ul>${rs.map(r=>`<li>ab ${r.valid_from.startsWith('1900')?'Anfang':r.valid_from.split('-').reverse().join('.')}: ${r.absent_factor==1?'voller':r.absent_factor==0.5?'halber':'Faktor '+r.absent_factor} Durchschnitt</li>`).join('')}</ul>
- ${S.user?'<p><input type="date" id="rd"> <input type="number" id="rf" step="0.25" min="0" placeholder="Faktor"> <button id="ra">Neue Regel</button></p>':''}</div>`;
- if(S.user){$('#rs').onclick=async()=>{const r=await sb.from('settings').upsert({key:'regeltext',value:$('#rt').value});r.error?msg(r.error.message):(msg(),load())};
-  $('#ra').onclick=async()=>{if(!$('#rd').value||$('#rf').value==='')return msg('Datum und Faktor angeben.');const r=await sb.from('rules').upsert({valid_from:$('#rd').value,absent_factor:+$('#rf').value});r.error?msg(r.error.message):(await load(),regeln())}}
+ $('#v').innerHTML=`<h2>Verwaltung</h2><h2>PayPal-Pool</h2><div class="card"><p class="mut">Der gemeinsame Link erscheint bei offenen Beträgen in der Abendübersicht. Betrag und Spieler werden von PayPal nicht automatisch vorausgefüllt.</p>
+ <label for="pp">PayPal-Link</label><div class="paypal-form"><input id="pp" type="url" value="${esc(S.paypalPoolUrl)}" placeholder="https://www.paypal.com/pool/..."><button class="p" id="ppsave" type="button">Link speichern</button><div id="pp-msg" class="paypal-message" role="status" aria-live="polite"></div></div></div>
+ <h2>Faktor für Abwesende</h2><div class="card"><p class="mut">Faktor × Durchschnitt der Anwesenden. Gilt ab dem jeweiligen Datum.</p><ul>${rs.map(r=>`<li>ab ${r.valid_from.startsWith('1900')?'Anfang':r.valid_from.split('-').reverse().join('.')}: ${r.absent_factor==1?'voller':r.absent_factor==0.5?'halber':'Faktor '+r.absent_factor} Durchschnitt</li>`).join('')}</ul>
+ <div class="factor-form"><label>Datum<input type="date" id="rd"></label><label>Faktor<input type="number" id="rf" step="0.25" min="0" placeholder="Faktor"></label><button class="p" type="button" id="ra">Neue Faktorregel</button></div><div id="factor-msg" class="rule-message" role="status" aria-live="polite"></div></div>`;
+ $('#ppsave').onclick=async()=>{
+  const value=$('#pp').value.trim(),status=$('#pp-msg'),button=$('#ppsave');
+  status.className='paypal-message';status.textContent='';
+  if(value&&!paypalHref(value)){status.classList.add('err');status.textContent='Bitte einen gültigen HTTPS-PayPal-Link eingeben.';return}
+  button.disabled=true;status.textContent='Speichere …';
+  const r=await sb.from('settings').upsert({key:'paypal_pool_url',value});
+  button.disabled=false;
+  if(r.error){status.classList.add('err');status.textContent='PayPal-Link konnte nicht gespeichert werden: '+r.error.message;return}
+  S.paypalPoolUrl=value;status.classList.add('success');status.textContent='PayPal-Pool-Link gespeichert.';
+ };
+ $('#ra').onclick=async()=>{
+  const date=$('#rd').value,factor=$('#rf').value,button=$('#ra'),status=$('#factor-msg');
+  if(!date||factor===''){status.className='rule-message err';status.textContent='Datum und Faktor angeben.';return}
+  button.disabled=true;status.className='rule-message';status.textContent='Speichere …';
+  const r=await sb.from('rules').upsert({valid_from:date,absent_factor:+factor});
+  button.disabled=false;
+  if(r.error){status.className='rule-message err';status.textContent='Faktorregel konnte nicht gespeichert werden: '+r.error.message;return}
+  await load();verwaltung();
+  const updatedStatus=$('#factor-msg');updatedStatus.className='rule-message success';updatedStatus.textContent='Faktorregel gespeichert.';
+ };
 }
-window.onhashchange=route;
-load().then(route);
+const GATE_HASH='8df618020c3e2ff43e9c166718a0405d5d3f5793b1387ce3463a6bf245fcd558';
+function startApp(){
+ $('#gate-screen').hidden=true;$('#app').hidden=false;
+ window.onhashchange=route;load().then(route);
+}
+$('#gate-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const error=$('#gate-error');
+ if(!globalThis.crypto?.subtle){error.textContent='Die Kennwortprüfung benötigt eine sichere HTTPS-Verbindung.';return}
+ const bytes=new TextEncoder().encode($('#gate-password').value);
+ const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+ if(hash!==GATE_HASH){error.textContent='Kennwort falsch.';$('#gate-password').value='';$('#gate-password').focus();return}
+ sessionStorage.setItem('wolfsrudel-unlocked','1');startApp();
+});
+if(sessionStorage.getItem('wolfsrudel-unlocked')==='1')startApp();
 </script></main></body></html>

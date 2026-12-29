@@ -1,0 +1,51 @@
+# Entwicklungshistorie – Wolfsrudel
+
+Diese Datei fasst die letzte gemeinsame Entwicklungsrunde chronologisch zusammen. Sie ist eine Zusammenfassung, kein vollständiger Gesprächs-Export. Zugangsdaten und Passwörter werden aus Sicherheitsgründen nicht dokumentiert.
+
+## Auswertung und Darstellung
+
+- Die Auswertungsseite wurde optisch überarbeitet und die Namen in Diagrammen besser lesbar gemacht.
+- Diagrammbeschriftungen wurden um Beträge und Spielernamen ergänzt, zum Beispiel „153 € – Max“.
+- Für einzelne Spieler kam eine persönliche Auswertung mit Jahresbeträgen und Verlauf über die Knobelabende hinzu. Die Darstellung wurde an ein bereitgestelltes Beispiel angepasst.
+- Die Diagramme und Tabellen wurden für schmale Displays verbessert; breite Inhalte können mobil seitlich gescrollt werden.
+- In der Jahresauswertung steht das aktuelle Jahr immer links, auch wenn es dafür noch keine Einträge gibt.
+
+## Anmeldung und Verwaltung
+
+- Eine Kennwortabfrage vor der Nutzung wurde ergänzt. Sie ist clientseitig und daher kein echter Zugriffsschutz: Der Anwendungscode bleibt öffentlich einsehbar. Für belastbare Authentifizierung wäre eine serverseitige Lösung nötig.
+- Verwaltungsfunktionen wie „Abend eintragen“ sind angemeldeten Spielleitern vorbehalten.
+- Regeln lassen sich einzeln hinzufügen, bearbeiten und löschen. Für die Eingabe und Bearbeitung gibt es ein großes Text-Popup; Regeln werden fortlaufend nummeriert.
+- Die 23 bereitgestellten Regeln wurden für die Übernahme in die Anwendung vorbereitet. Lesende Nutzer sehen die Regeln ohne Verwaltungsbuttons; der vollständige Regeltext ist inzwischen direkt sichtbar.
+- PayPal-Pool-Link und Abwesenheitsfaktor wurden auf eine separate Verwaltungsseite verschoben.
+
+## Abende und Zahlungen
+
+- In der Abendübersicht können Spielleiter pro Person den Zahlungsstatus zwischen „Offen“ und „Bezahlt“ umschalten. Der Status wird direkt in Supabase gespeichert; pro Abend wird außerdem die offene Summe angezeigt.
+- Für das Zahlungs-Tracking musste zunächst die Supabase-Tabelle `evening_payments` angelegt werden. Nach der gemeldeten Schema-Fehlermeldung wurde die Einrichtung erläutert; anschließend bestätigte der Nutzer, dass es funktioniert.
+- Der PayPal-Pool-Link ist durch Spielleiter änderbar und wird bei offenen Beträgen angezeigt.
+- Der gemeinsame PayPal-Pool-Link kann Betrag und Notiz nicht zuverlässig vorausfüllen. Dafür wäre ein anderer PayPal-Ablauf mit Server-Backend erforderlich.
+- Rückmeldungen beim Speichern des PayPal-Links erscheinen direkt im betreffenden Bereich. Bei Fehlern beim Zahlungsstatus wird der Status zurückgesetzt und eine Fehlermeldung angezeigt.
+
+## Mobile Bedienung
+
+- Die Eingabe eines Abends wurde für Smartphones in übersichtliche Spielerblöcke aufgeteilt. Anwesenheit, Strafe und Zusatz sind beschriftet; Ort und Zusatzgrund erhalten bei Bedarf eine eigene Zeile.
+- Diagramme und Regeltexte wurden für schmale Bildschirme angepasst.
+- Die Navigation wurde zunächst für mobile Geräte umgestaltet und danach auf Wunsch wieder auf eine einzelne horizontale Leiste zurückgeführt. Auf sehr schmalen Displays kann sie seitlich gescrollt werden.
+- Für angemeldete Spielleiter gibt es oben neben dem Abmelden Plus- und Zahnrad-Schaltflächen für „Abend eintragen“ und „Verwaltung“.
+- Zuletzt wurde die Breite des grauen Navigationshintergrunds korrigiert, damit er beim Verbreitern des Layouts nicht übermäßig mitwächst.
+
+## Startseite und Logo
+
+- Zunächst wurde ein eigenständiger Startseitenentwurf erstellt und anschließend in die Anwendung übernommen.
+- Die Startseite zeigt dynamische Kennzahlen und Verknüpfungen zu den zentralen Bereichen. Eine separate Demo-Vorschau mit Beispielzahlen wurde entfernt.
+- Das vorhandene Wolfsrudel-Logo wurde ohne weißen Hintergrund in Header und Startseite integriert.
+- Das angezeigte Jahr richtet sich nach dem Kalenderjahr des Geräts und wechselt zum Jahreswechsel automatisch. Ein vorzeitig eingetragener Abend aus dem Folgejahr ändert das aktuelle Jahr nicht.
+
+## Datenbereinigung
+
+- Für den nicht mehr benötigten Gastspieler Corinna wurde eine gezielte Datenbank-Löschung vorbereitet. In der Unterhaltung wurde ausdrücklich festgehalten, dass die Löschung erst nach Ausführung des SQL im Supabase-Dashboard erfolgt. Ob sie tatsächlich ausgeführt wurde, ist aus dem Gespräch nicht ersichtlich.
+
+## Projekt- und Prüfhinweise
+
+- Die zentralen UI-Änderungen erfolgten in `index.html`; Bedienhinweise wurden bei Bedarf in `README.md` ergänzt.
+- In der Entwicklungsrunde wurden wiederholt JavaScript-Syntax, Diff-Format und die lokale Vorschau geprüft. Ein Test auf einem echten Smartphone wurde nicht durchgeführt.
