@@ -62,6 +62,9 @@ input[type=number]{width:84px}textarea{width:100%;min-height:160px}
 .event-meta{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);gap:12px;margin:0 0 16px}
 .event-meta label{display:grid;gap:4px;font-weight:600}
 .event-meta input{width:100%;min-width:0}
+.event-date{position:relative;display:block;width:100%;min-width:0}
+.event-date input{display:block;width:100%;max-width:100%;min-width:0;padding-right:40px}
+.event-date-icon{display:none}
 .row-head,.row{display:grid;grid-template-columns:minmax(120px,1fr) 78px 92px 92px minmax(150px,1.3fr);gap:8px;align-items:center}
 .row-head{padding:0 0 7px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:650}
 .row{padding:8px 0;border-bottom:1px solid var(--line)}
@@ -166,6 +169,7 @@ nav.nav a.on{border-color:transparent;background:#2b3542;color:var(--fg)}
 @media(max-width:560px){.brand{gap:8px;min-width:0}.brand-logo{width:40px;height:40px}.brand-title{font-size:12px;letter-spacing:.08em}.brand-sub{font-size:10px}#auth{gap:5px}.auth-action{width:34px;height:34px}#auth button{padding:7px 9px;font-size:12px}}
 @media(max-width:560px){.home-button{box-sizing:border-box}}
 @media(max-width:560px){.event-meta{grid-template-columns:minmax(0,1fr)}.event-meta label{min-width:0;grid-template-columns:minmax(0,1fr)}.event-meta input[type=date]{width:100%;max-width:100%}.rule-dialog{box-sizing:border-box}input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}}
+@media(max-width:560px){.event-date-icon{position:absolute;top:50%;right:11px;display:block;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.event-date input::-webkit-calendar-picker-indicator{opacity:0}}
 </style></head><body>
 <section id="gate-screen" aria-labelledby="gate-title">
 <form id="gate-form" class="card gate-card">
@@ -376,7 +380,7 @@ function activeOn(d){return S.players.filter(p=>(!p.active_from||p.active_from<=
 function erf(){
  if(!S.user){location.hash='#anmelden';return}
  const today=new Date().toISOString().slice(0,10);
- $('#v').innerHTML=`<div class="card"><div class="event-meta"><label>Datum<input type="date" id="d" value="${today}"></label><label>Ort<input type="text" id="pl" placeholder="optional"></label></div>
+ $('#v').innerHTML=`<div class="card"><div class="event-meta"><label>Datum<span class="event-date"><input type="date" id="d" value="${today}"><svg class="event-date-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3m8-3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12H4V7a2 2 0 0 1 2-2Z"/></svg></span></label><label>Ort<input type="text" id="pl" placeholder="optional"></label></div>
  <p class="mut">Haken = war da. „Strafe“ = Spielstrafen (zählen für den Durchschnitt). „Zusatz“ = z. B. Material vergessen, auch für Abwesende.</p><div id="rows"></div><div id="sm" class="card"></div><button class="p" id="sv">Abend speichern</button></div>`;
  const draw=()=>{const d=$('#d').value;$('#rows').innerHTML=`<div class="row-head"><span>Spieler</span><span>Anwesend</span><span>Strafe</span><span>Zusatz</span><span>Grund Zusatz</span></div>`+activeOn(d).map(p=>`<div class="row" data-id="${p.id}"><b>${esc(p.name)}</b><label class="present-field"><input type="checkbox" class="da" aria-label="Anwesend" checked><span>Da</span></label><label class="entry-field"><span>Strafe</span><input type="number" class="sp" aria-label="Strafe" min="0" step="0.5" placeholder="0"></label><label class="entry-field"><span>Zusatz</span><input type="number" class="zu" aria-label="Zusatz" min="0" step="0.5" placeholder="0"></label><label class="entry-field reason-field"><span>Grund Zusatz</span><input type="text" class="gr" aria-label="Grund Zusatz" placeholder="Grund Zusatz"></label><div class="zs"></div></div>`).join('');calc()};
  $('#d').onchange=draw;$('#rows').oninput=calc;$('#rows').onchange=calc;$('#sv').onclick=save;draw();
