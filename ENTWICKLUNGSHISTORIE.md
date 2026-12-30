@@ -58,3 +58,12 @@ Diese Datei fasst die letzte gemeinsame Entwicklungsrunde chronologisch zusammen
 - Datumsfeld und Regel-Popup wurden für Smartphones angepasst. Für das weiterhin überstehende Datumsfeld in Safari und Edge folgten zusätzliche Begrenzungen der nativen WebKit-Darstellung sowie ein eigenes Kalender-Icon. Die letzte CSS-Version wurde veröffentlicht; ein erneuter Test auf dem betroffenen Smartphone steht noch aus.
 - Ein animiertes, deutsches Spielleiter-Anleitungsvideo (16:9, etwa 1:46 Minuten) mit illustrativen App-Ansichten wurde erstellt. Sprechertext und SRT-Untertitel liegen separat bei; das MP4 hat keine eingesprochene Tonspur.
 - Ein Fragezeichen-Button zum Öffnen des Videos in der App wurde erwogen, aber auf Wunsch nicht umgesetzt.
+
+## Entwicklung am 30.12.2026
+
+- Freiwillige Web-Push-Anmeldungen pro Gerät wurden auf der Startseite ergänzt. Nach erfolgreichem Speichern eines Abends erhalten angemeldete Geräte eine Nachricht mit Datum und Ort; Nutzer können Push dort auch wieder ausschalten.
+- Für iPhone/iPad muss die App zum Home-Bildschirm hinzugefügt werden. Manifest, Service Worker und quadratische App-Icons wurden ergänzt; Android benötigt keine Installation auf dem Home-Bildschirm.
+- Supabase erhielt eine geschützte Tabelle für Push-Abonnements sowie zwei Edge Functions. VAPID-Schlüssel liegen als Supabase Secrets und wurden nicht im Repository gespeichert. Es wurden keine Testnachrichten oder Testabende erzeugt.
+- Die Änderungen wurden mit Commit `27db313` auf `main` veröffentlicht; der GitHub-Pages-Build war erfolgreich. Zum Zeitpunkt der Prüfung waren noch keine Geräte für Push angemeldet.
+- Wichtige Nutzeranweisung: Das pauschale Markieren aller Strafen als bezahlt war einmalig. Neue oder zukünftige Strafen nicht automatisch als bezahlt markieren; neue Abende sollen ihren normalen offenen Zahlungsstatus behalten.
+- Die aktuelle Live-Abfrage zeigte 174 € offene Strafen für 10 Spieler-Abende. Bei der Push-Umsetzung wurden keine Zahlungsdaten verändert.
