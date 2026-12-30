@@ -295,7 +295,7 @@ function home(){
  }).join('');
  const paid=new Set(S.payments.map(p=>JSON.stringify([String(p.evening_id),String(p.player_id)])));
  let openAmount=0;const openPlayerIds=new Set();
- if(S.user)for(const[key,amount]of playerEveningTotals){if(amount>0&&!paid.has(key)){openAmount+=amount;openPlayerIds.add(JSON.parse(key)[1])}}
+ if(S.paymentStatusAvailable)for(const[key,amount]of playerEveningTotals){if(amount>0&&!paid.has(key)){openAmount+=amount;openPlayerIds.add(JSON.parse(key)[1])}}
  const openPlayers=openPlayerIds.size;
  const recent=S.evenings.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
  const shortDate=value=>{
@@ -321,7 +321,7 @@ function home(){
  <section aria-labelledby="home-stats-title"><div class="home-section-head"><div><h2 id="home-stats-title">Das Jahr im Überblick</h2><p>Strafen und Zahlungsstand · ${esc(currentYear)}</p></div><a class="home-quiet-link" href="#dashboard">Zur ganzen Auswertung ↗</a></div>
   <div class="home-stats">
    <article class="home-stat"><div class="home-stat-label">Strafen dieses Jahr</div><div class="home-stat-value">${eur(r2(yearTotals.get(currentYear)||0))}</div><div class="home-stat-foot">über alle Knobelabende</div><span class="home-stat-mark" aria-hidden="true">↗</span></article>
-   <article class="home-stat"><div class="home-stat-label">Noch offen</div>${S.user?`<div class="home-stat-value">${eur(r2(openAmount))}</div><div class="home-stat-foot">${openPlayers===1?'1 Spieler mit offenem Betrag':`${openPlayers} Spieler mit offenen Beträgen`}</div>`:`<div class="home-stat-value small">Nur für Spielleiter</div><div class="home-stat-foot"><a class="home-quiet-link" href="#anmelden">Zum Zahlungsstand anmelden</a></div>`}<span class="home-stat-mark" aria-hidden="true">◷</span></article>
+   <article class="home-stat"><div class="home-stat-label">Noch offen</div>${S.paymentStatusAvailable?`<div class="home-stat-value">${eur(r2(openAmount))}</div><div class="home-stat-foot">${openPlayers===0?'Alle Strafen bezahlt':openPlayers===1?'1 Spieler mit offenem Betrag':`${openPlayers} Spieler mit offenen Beträgen`}</div>`:`<div class="home-stat-value small">Nicht verfügbar</div><div class="home-stat-foot">Zahlungsstatus konnte nicht geladen werden</div>`}<span class="home-stat-mark" aria-hidden="true">◷</span></article>
    <article class="home-stat"><div class="home-stat-label">Letzter Knobelabend</div><div class="home-stat-value">${latest?esc(shortDate(latest.date)):'Noch keiner'}</div><div class="home-stat-foot">${latest?esc(latest.place||'Ort nicht angegeben'):'Der erste Abend wartet'}</div><span class="home-stat-mark" aria-hidden="true">✦</span></article>
   </div>
  </section>
