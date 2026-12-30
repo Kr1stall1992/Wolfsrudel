@@ -8,6 +8,12 @@ Das Wolfsrudel-Logo wird ohne weißen Hintergrund aus `wolfsrudel-logo.png` gela
 
 Für den Zahlungsstatus pro Person und Knobelabend einmalig `evening-payments.sql` im Supabase SQL Editor ausführen. Danach können angemeldete Spielleiter den Status im Bereich **Abende** als bezahlt oder offen markieren.
 
+Damit Besucher den Status ebenfalls sehen und bei bereits bezahlten Strafen kein PayPal-Link mehr erscheint, muss `evening-payments-public-status.sql` einmalig auf Supabase ausgeführt werden. Dadurch können alle Besucher sehen, welche Spieler ihre Strafen bezahlt haben.
+
+### SQL aus VS Code ausführen
+
+Die projektbezogene Supabase CLI ist als Entwicklungsabhängigkeit eingerichtet. In VS Code über **Terminal → Aufgabe ausführen** zuerst **Supabase: Anmelden**, danach **Supabase: Wolfsrudel verknüpfen** starten. Die Verknüpfung fragt im Terminal nach dem Datenbankpasswort; nicht im Chat oder in einer Datei speichern. Anschließend führt **Supabase: Zahlungsstatus öffentlich freigeben** die SQL-Datei im verknüpften Remote-Projekt aus. Das ist eine Änderung an der Live-Datenbank.
+
 Der gemeinsame PayPal-Pool-Link lässt sich als angemeldeter Spielleiter unter **Verwaltung → PayPal-Pool** ändern. Er wird neben offenen Beträgen angezeigt; PayPal übernimmt Betrag und Spielernamen nicht automatisch.
 
 Beim ersten Laden durch einen angemeldeten Spielleiter werden die 23 Startregeln einmalig gespeichert und ein vorhandener Regeltext ersetzt. Regeln werden fortlaufend nummeriert und stets vollständig angezeigt; Spielleiter können Regeln in einem großen Textfeld ergänzen oder bearbeiten und löschen. PayPal-Link und Abwesenheitsfaktor liegen im nur angemeldet sichtbaren Bereich **Verwaltung**.

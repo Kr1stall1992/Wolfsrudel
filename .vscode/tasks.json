@@ -1,0 +1,35 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Supabase: Anmelden",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"supabase:login"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Supabase: Wolfsrudel verknüpfen",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"supabase:link"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Supabase: Zahlungsstatus öffentlich freigeben",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"db:apply-public-status"
+			],
+			"problemMatcher": []
+		}
+	]
+	}

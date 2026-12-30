@@ -32,6 +32,7 @@ input[type=number]{width:84px}textarea{width:100%;min-height:160px}
 .payment-person{display:flex;align-items:center;gap:9px;min-width:0}
 .payment-person input{accent-color:var(--acc)}
 .payment-status{color:var(--mut);font-size:13px}
+.paid-status{display:inline-flex;align-items:center;gap:5px;color:#7ee0a4;font-size:13px;font-weight:700;white-space:nowrap}
 .fine-list{display:grid;gap:7px;margin:12px 0}
 .fine-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .fine-row>span{min-width:0;overflow-wrap:anywhere}
@@ -91,6 +92,8 @@ tr.t td{font-weight:700;border-top:2px solid var(--fg)}
 .gate-card p{color:var(--mut)}
 #gate-form{display:grid;gap:10px}
 #gate-password{width:100%;padding:10px}
+.gate-remember{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:14px}
+.gate-remember input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 [hidden]{display:none!important}
 @media(max-width:560px){main{padding:16px 13px 44px}h1{font-size:24px}.event-meta,.factor-form{grid-template-columns:1fr;gap:10px}.row-head{display:none}.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0}.row>b{grid-column:1/-1;font-size:16px}.row .present-field{justify-content:flex-start;min-height:40px}.row .present-field>span,.row .entry-field>span{display:block;color:var(--mut);font-size:12px;font-weight:600}.row .present-field{grid-column:1;flex-direction:row;gap:6px}.row .entry-field{gap:4px}.row .reason-field{grid-column:1/-1}.big{height:340px;padding:12px 8px 8px}.overall-chart{min-width:680px}.chart-scroll-hint{display:block;margin:4px 0 10px;font-size:12px}.lg span{font-size:12px;padding:5px 8px}.player-chart{height:220px}.rule-actions{flex-wrap:wrap}.rule-dialog{padding:15px}.rule-dialog textarea{min-height:200px}}
 @media(max-width:380px){.payment-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.payment-status{grid-column:2;text-align:right}.pay-link{padding:5px 8px;font-size:12px}}
@@ -176,7 +179,8 @@ nav.nav a.on{border-color:transparent;background:#2b3542;color:var(--fg)}
 <h1 id="gate-title">Kennwort erforderlich</h1>
 <p>Bitte gib das Kennwort ein, um die App zu öffnen.</p>
 <label for="gate-password">Kennwort</label>
-<input id="gate-password" type="password" autocomplete="current-password" required>
+<input id="gate-password" name="password" type="password" autocomplete="current-password" required>
+<label class="gate-remember" for="gate-remember"><input id="gate-remember" type="checkbox">Auf diesem Gerät merken</label>
 <div id="gate-error" class="err" aria-live="polite"></div>
 <button class="p" type="submit">Öffnen</button>
 </form>
@@ -197,7 +201,7 @@ const eur=v=>v.toLocaleString('de-DE',{minimumFractionDigits:v%1?2:0,maximumFrac
 const r2=v=>Math.round(v*100)/100;
 const COL=['#e6194b','#4363d8','#f58231','#2e9e44','#911eb4','#17bece','#f032e6','#8b5a2b','#ffd400','#7f7f7f','#ff9eb5','#6b0f1a','#b0c4de'],DARK=[5,8,10,12];
 Chart.register(ChartDataLabels);
-let S={players:[],rules:[],evenings:[],fines:[],payments:[],text:'',paypalPoolUrl:'',user:null},chart=null,playerCharts=[];
+let S={players:[],rules:[],evenings:[],fines:[],payments:[],paymentStatusAvailable:false,text:'',paypalPoolUrl:'',user:null},chart=null,playerCharts=[];
 const msg=t=>$('#msg').textContent=t||'';
 const INITIAL_RULES=[
  'Fotobuch vergessen 20€; Fotobuch verloren oder schwere Beschädigung 100€ in die Kasse + Neuanschaffung',
@@ -233,7 +237,7 @@ const paypalHref=value=>{
 async function load(){
  const q=t=>sb.from(t).select('*').range(0,9999).then(r=>{if(r.error)throw r.error;return r.data});
  try{const [players,rules,evenings,fines,st]=await Promise.all(['players','rules','evenings','fines','settings'].map(q));
-  S={...S,players,rules,evenings,fines,payments:[],text:(st.find(x=>x.key=='regeltext')||{}).value||'',paypalPoolUrl:String((st.find(x=>x.key=='paypal_pool_url')||{}).value||'')};
+  S={...S,players,rules,evenings,fines,payments:[],paymentStatusAvailable:false,text:(st.find(x=>x.key=='regeltext')||{}).value||'',paypalPoolUrl:String((st.find(x=>x.key=='paypal_pool_url')||{}).value||'')};
   S.user=(await sb.auth.getSession()).data.session?.user||null;
   if(!st.some(x=>x.key=='regeltext_seed_v1')){
    const value=JSON.stringify(INITIAL_RULES);
@@ -243,8 +247,9 @@ async function load(){
     if(seeded.error)throw seeded.error;
    }
   }
-  if(S.user){const p=await q('evening_payments');S.payments=p}
-  msg()}
+  const payments=await sb.from('evening_payments').select('evening_id,player_id').range(0,9999);
+  if(payments.error){msg('Zahlungsstatus konnte nicht geladen werden; PayPal-Links bleiben vorsichtshalber ausgeblendet: '+payments.error.message)}
+  else{S.payments=payments.data;S.paymentStatusAvailable=true;msg()}}
  catch(e){msg('Daten konnten nicht geladen werden: '+e.message)}
 }
 const factorAt=d=>(S.rules.filter(r=>r.valid_from<=d).sort((a,b)=>b.valid_from.localeCompare(a.valid_from))[0]||{absent_factor:0.5}).absent_factor;
@@ -263,8 +268,8 @@ function route(){
  ({start:home,dashboard:dash,erfassen:erf,abende:abende,regeln:regeln,verwaltung:verwaltung,anmelden:login}[h]||home)();
 }
 function login(){
- $('#v').innerHTML='<div class="card"><h2>Anmelden</h2><p class="mut">Gemeinsamer Zugang der Eintragenden.</p><p><input id="em" type="email" placeholder="E-Mail" autocomplete="username"></p><p><input id="pw" type="password" placeholder="Passwort" autocomplete="current-password"></p><button class="p" id="go">Anmelden</button></div>';
- $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
+ $('#v').innerHTML='<form id="login-form" class="card"><h2>Anmelden</h2><p class="mut">Gemeinsamer Zugang der Eintragenden.</p><label for="em">E-Mail</label><input id="em" name="email" type="email" placeholder="E-Mail" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="pw">Passwort</label><input id="pw" name="password" type="password" placeholder="Passwort" autocomplete="current-password" required><button class="p" id="go" type="submit">Anmelden</button></form>';
+ $('#login-form').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
   if(error)return msg('Anmeldung fehlgeschlagen: '+error.message);await load();location.hash='#erfassen'};
 }
 function home(){
@@ -418,13 +423,15 @@ function abende(){
   const paidCount=rows.filter(r=>paid.has(r.key)).length,openTotal=rows.filter(r=>!paid.has(r.key)).reduce((sum,r)=>sum+r.amount,0);
   const zus=fs.filter(f=>f.kind=='zusatz').map(f=>`${esc(pn[f.player_id])}: ${eur(+f.amount)} ${esc(f.reason||'')}`);
   const paymentPanel=rows.length
-   ?S.user
+   ?S.user&&S.paymentStatusAvailable
     ?`<section class="payment-panel"><h3><span>Zahlungsstatus</span><span class="mut">${paidCount} bezahlt · ${rows.length-paidCount} offen · offen: ${eur(r2(openTotal))}</span></h3>
      <div class="payment-list">${rows.map(r=>`<label class="payment-row"><span class="payment-person"><input type="checkbox" data-payment data-payment-evening="${esc(e.id)}" data-payment-player="${esc(r.id)}" ${paid.has(r.key)?'checked':''}><span>${esc(r.name)}</span></span><b>${eur(r.amount)}</b><span class="payment-status">${paid.has(r.key)?'Bezahlt':'Offen'}</span></label>`).join('')}</div>
     </section>`
+    :S.user
+    ?'<p class="mut">Zahlungsstatus kann nicht geladen werden. Bitte Verbindung oder Datenbankfreigabe prüfen.</p>'
     :`<p class="mut">Zum Verwalten des Zahlungsstatus bitte <a href="#anmelden">anmelden</a>.</p>`
    :'';
-  const fineList=rows.length?`<div class="fine-list">${rows.map(r=>`<div class="fine-row"><span>${esc(r.name)} · ${eur(r.amount)}</span>${poolLink&&(!S.user||!paid.has(r.key))?`<a class="pay-link" href="${esc(poolLink)}" target="_blank" rel="noopener noreferrer">PayPal zahlen</a>`:''}</div>`).join('')}</div>`:'';
+  const fineList=rows.length?`<div class="fine-list">${rows.map(r=>`<div class="fine-row"><span>${esc(r.name)} · ${eur(r.amount)}</span>${paid.has(r.key)?'<span class="paid-status"><span aria-hidden="true">✓</span> Bezahlt</span>':S.paymentStatusAvailable&&poolLink?`<a class="pay-link" href="${esc(poolLink)}" target="_blank" rel="noopener noreferrer">PayPal zahlen</a>`:''}</div>`).join('')}</div>`:'';
   return`<div class="card"><b>${e.date.split('-').reverse().join('.')}</b> ${esc(e.place||'')} <span class="mut">Ø ${e.avg!=null?eur(+e.avg):'–'}, Faktor ${e.factor??'–'}</span>
   ${S.user?` <button data-del="${e.id}">Löschen</button>`:''}${fineList}${zus.length?`<div class="mut">Zusatz: ${zus.join('; ')}</div>`:''}${paymentPanel}</div>`}).join('')||'<div class="card">Noch keine Abende.</div>';
  document.querySelectorAll('[data-payment]').forEach(input=>input.onchange=async()=>{
@@ -436,8 +443,7 @@ function abende(){
   if(result.error){input.checked=!isPaid;input.disabled=false;return msg('Zahlungsstatus konnte nicht gespeichert werden: '+result.error.message)}
   S.payments=S.payments.filter(p=>String(p.evening_id)!==eveningId||String(p.player_id)!==playerId);
   if(isPaid)S.payments.push({evening_id:eveningId,player_id:playerId});
-  input.closest('.payment-row').querySelector('.payment-status').textContent=isPaid?'Bezahlt':'Offen';
-  input.disabled=false;msg();
+  abende();msg();
  });
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Diesen Abend mit allen Strafen löschen?'))return;
   const r=await sb.from('evenings').delete().eq('id',b.dataset.del);if(r.error)return msg(r.error.message);
@@ -559,7 +565,9 @@ $('#gate-form').addEventListener('submit',async e=>{
  const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
  if(hash!==GATE_HASH){error.textContent='Kennwort falsch.';$('#gate-password').value='';$('#gate-password').focus();return}
- sessionStorage.setItem('wolfsrudel-unlocked','1');startApp();
+ if($('#gate-remember').checked)localStorage.setItem('wolfsrudel-unlocked','1');
+ else sessionStorage.setItem('wolfsrudel-unlocked','1');
+ startApp();
 });
-if(sessionStorage.getItem('wolfsrudel-unlocked')==='1')startApp();
+if(localStorage.getItem('wolfsrudel-unlocked')==='1'||sessionStorage.getItem('wolfsrudel-unlocked')==='1')startApp();
 </script></main></body></html>

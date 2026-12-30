@@ -1,0 +1,12 @@
+{
+  "name": "wolfsrudel",
+  "private": true,
+  "scripts": {
+    "supabase:login": "supabase login",
+    "supabase:link": "supabase link --project-ref lxuidxlbqdpoxeeqvhai",
+    "db:apply-public-status": "supabase db query --remote --file evening-payments-public-status.sql"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0"
+  }
+}
