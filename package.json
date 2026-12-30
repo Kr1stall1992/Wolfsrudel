@@ -4,7 +4,10 @@
   "scripts": {
     "supabase:login": "supabase login",
     "supabase:link": "supabase link --project-ref lxuidxlbqdpoxeeqvhai",
-    "db:apply-public-status": "supabase db query --remote --file evening-payments-public-status.sql"
+    "db:apply-public-status": "supabase db query --remote --file evening-payments-public-status.sql",
+    "db:apply-push": "supabase db query --remote --file push-notifications.sql",
+    "push:setup-secrets": "node scripts/setup-push-secrets.mjs",
+    "push:deploy": "supabase functions deploy push-subscriptions --no-verify-jwt && supabase functions deploy notify-evening"
   },
   "devDependencies": {
     "supabase": "3.8.0"

@@ -2,6 +2,9 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Knobelstrafen</title>
+<meta name="theme-color" content="#10151d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -144,6 +147,8 @@ nav.nav a.on{border-color:transparent;background:#2b3542;color:var(--fg)}
 .home-stat-mark{position:absolute;right:17px;bottom:15px;color:#ff7584;font-size:19px}
 .home-lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:14px;margin-top:14px}
 .home-panel{min-width:0;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.home-push-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.home-push-status{min-height:1.5em;margin:10px 0 0;color:var(--mut);font-size:12px}
 .home-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
 .home-panel-title h2{margin:0;font-size:15px}
 .home-panel-title p{margin:4px 0 0;color:var(--mut);font-size:12px}
@@ -272,6 +277,68 @@ function login(){
  $('#login-form').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
   if(error)return msg('Anmeldung fehlgeschlagen: '+error.message);await load();location.hash='#erfassen'};
 }
+async function pushRequest(method,body){
+ const response=await fetch(`${SB_URL}/functions/v1/push-subscriptions`,{
+  method,headers:body?{apikey:SB_KEY,'Content-Type':'application/json'}:{apikey:SB_KEY},body:body?JSON.stringify(body):undefined
+ });
+ let result={};
+ try{result=await response.json()}catch(error){if(!(error instanceof SyntaxError))throw error}
+ if(!response.ok)throw new Error(result.error||`Push-Dienst antwortet mit HTTP ${response.status}.`);
+ return result;
+}
+function pushApplicationKey(value){
+ const base64=value.replace(/-/g,'+').replace(/_/g,'/');
+ const padded=base64+'='.repeat((4-base64.length%4)%4);
+ return Uint8Array.from(atob(padded),character=>character.charCodeAt(0));
+}
+async function renderPushControl(){
+ const button=$('#push-toggle'),status=$('#push-status');
+ if(!button||!status)return;
+ if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  button.disabled=true;status.textContent='Web-Push wird hier nicht unterstützt. Auf iPhone/iPad die App zum Home-Bildschirm hinzufügen und dort öffnen.';
+  return;
+ }
+ button.disabled=true;
+ try{
+  const appRoot=new URL('./',document.baseURI);
+  const registration=await navigator.serviceWorker.register(new URL('sw.js',appRoot),{scope:appRoot.pathname});
+  const config=await pushRequest('GET');
+  if(typeof config.publicKey!=='string'||!config.publicKey)throw new Error('Der Push-Dienst hat keinen öffentlichen Schlüssel bereitgestellt.');
+  let subscription=await registration.pushManager.getSubscription();
+  button.disabled=false;
+  button.textContent=subscription?'Benachrichtigungen ausschalten':'Benachrichtigungen aktivieren';
+  status.textContent=subscription?'Dieses Gerät erhält Nachrichten zu neuen Abenden.':'Nur angemeldete Geräte erhalten eine Nachricht zu neuen Abenden. Auf dem iPhone muss die App zum Home-Bildschirm hinzugefügt sein.';
+  button.onclick=async()=>{
+   button.disabled=true;status.textContent='Bitte einen Moment …';
+   try{
+    if(subscription){
+     await pushRequest('POST',{action:'unsubscribe',subscription:{endpoint:subscription.endpoint}});
+     const removed=await subscription.unsubscribe();
+     if(!removed)throw new Error('Das Gerät konnte die Push-Anmeldung nicht beenden.');
+     subscription=null;
+     status.textContent='Benachrichtigungen für dieses Gerät ausgeschaltet.';
+    }else{
+     const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+     if(permission!=='granted'){
+      status.textContent=permission==='denied'?'Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen.':'Keine Berechtigung erteilt.';
+      return;
+     }
+     subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushApplicationKey(config.publicKey)});
+     try{await pushRequest('POST',{action:'subscribe',subscription:subscription.toJSON()})}
+     catch(error){await subscription.unsubscribe();subscription=null;throw error}
+     status.textContent='Dieses Gerät erhält jetzt Nachrichten zu neuen Abenden.';
+    }
+    button.textContent=subscription?'Benachrichtigungen ausschalten':'Benachrichtigungen aktivieren';
+   }catch(error){status.textContent='Benachrichtigungseinstellung fehlgeschlagen: '+error.message}
+   finally{button.disabled=false}
+  };
+ }catch(error){
+  button.disabled=false;button.textContent='Push-Verbindung erneut prüfen';button.onclick=renderPushControl;
+  status.textContent=error instanceof TypeError
+   ?'Push-Dienst ist nicht erreichbar. Bitte später erneut versuchen.'
+   :'Benachrichtigungen sind noch nicht eingerichtet: '+error.message;
+ }
+}
 function home(){
  const currentYear=String(new Date().getFullYear());
  const eveningById=new Map(S.evenings.map(e=>[String(e.id),e]));
@@ -332,7 +399,12 @@ function home(){
   <article class="home-panel"><div class="home-panel-title"><div><h2>Letzte Abende</h2><p>Zuletzt eingetragene Knobelabende</p></div><a class="home-quiet-link" href="#abende">Alle Abende ↗</a></div>
    <div class="home-activity">${recentMarkup||'<p class="home-empty">Noch keine Abende eingetragen.</p>'}</div>
   </article>
+  <article class="home-panel"><div class="home-panel-title"><div><h2>Neue Abende als Nachricht</h2><p>Aktiviere Benachrichtigungen für dieses Gerät.</p></div></div>
+   <div class="home-push-actions"><button class="home-button" id="push-toggle" type="button" disabled>Benachrichtigungen werden geprüft …</button></div>
+   <p class="home-push-status" id="push-status" role="status" aria-live="polite"></p>
+  </article>
  </section>`;
+ renderPushControl();
 }
 function dash(){
  const ev=Object.fromEntries(S.evenings.map(e=>[e.id,e])),pn=Object.fromEntries(S.players.map(p=>[p.id,p.name])),tot={};
@@ -398,19 +470,34 @@ function calc(){
  return{rows,avg,f,z};
 }
 async function save(){
+ const button=$('#sv');if(button.disabled)return;
  const d=$('#d').value;if(!d)return msg('Bitte ein Datum wählen.');
  const{rows,avg,f,z}=calc();if(!rows.some(r=>r.da))return msg('Mindestens eine Person muss anwesend sein.');
  if(S.evenings.some(e=>e.date==d)&&!confirm('Für dieses Datum gibt es schon einen Abend. Trotzdem speichern?'))return;
- const e=await sb.from('evenings').insert({date:d,place:$('#pl').value||null,avg,factor:f}).select().single();
- if(e.error)return msg('Speichern fehlgeschlagen: '+e.error.message);
- const id=e.data.id,att=rows.map(r=>({evening_id:id,player_id:r.id,present:r.da})),fi=[];
- rows.forEach(r=>{const b={evening_id:id,player_id:r.id};
-  if(r.da&&r.sp>0)fi.push({...b,amount:r.sp,kind:'spiel'});
-  if(!r.da&&z>0)fi.push({...b,amount:z,kind:'abwesend',reason:'Abwesenheit'});
-  if(r.zu>0)fi.push({...b,amount:r.zu,kind:'zusatz',reason:r.gr||null})});
- const a=await sb.from('attendance').insert(att),b=fi.length?await sb.from('fines').insert(fi):{};
- if(a.error||b.error)return msg('Teilweise gespeichert: '+(a.error||b.error).message);
- await load();location.hash='#dashboard';
+ button.disabled=true;
+ try{
+  const e=await sb.from('evenings').insert({date:d,place:$('#pl').value||null,avg,factor:f}).select().single();
+  if(e.error)return msg('Speichern fehlgeschlagen: '+e.error.message);
+  const id=e.data.id,att=rows.map(r=>({evening_id:id,player_id:r.id,present:r.da})),fi=[];
+  rows.forEach(r=>{const b={evening_id:id,player_id:r.id};
+   if(r.da&&r.sp>0)fi.push({...b,amount:r.sp,kind:'spiel'});
+   if(!r.da&&z>0)fi.push({...b,amount:z,kind:'abwesend',reason:'Abwesenheit'});
+   if(r.zu>0)fi.push({...b,amount:r.zu,kind:'zusatz',reason:r.gr||null})});
+  const a=await sb.from('attendance').insert(att),b=fi.length?await sb.from('fines').insert(fi):{};
+  if(a.error||b.error)return msg('Teilweise gespeichert: '+(a.error||b.error).message);
+  let notification;
+  try{notification=await sb.functions.invoke('notify-evening',{body:{eveningId:id}})}
+  catch(error){notification={error}}
+  await load();location.hash='#dashboard';
+  if(notification.error)msg('Abend gespeichert, aber die Push-Nachricht konnte nicht gesendet werden: '+notification.error.message);
+  else if(notification.data?.failed)msg(notification.data.sent
+   ?`Abend gespeichert. Nachricht an ${notification.data.sent} Gerät${notification.data.sent===1?'':'e'} gesendet; bei ${notification.data.failed} Gerät${notification.data.failed===1?'':'en'} fehlgeschlagen.`
+   :'Abend gespeichert, aber die Push-Nachrichten konnten nicht zugestellt werden.');
+  else if(notification.data?.sent)msg(`Abend gespeichert. Nachricht an ${notification.data.sent} Gerät${notification.data.sent===1?'':'e'} gesendet.`);
+  else if(notification.data?.sent===0)msg('Abend gespeichert. Zurzeit sind keine Geräte für Push-Nachrichten angemeldet.');
+  else msg('Abend gespeichert, aber der Push-Dienst hat keine gültige Antwort geliefert.');
+ }catch(error){msg('Speichern fehlgeschlagen: '+error.message)}
+ finally{button.disabled=false}
 }
 function abende(){
  const pn=Object.fromEntries(S.players.map(p=>[p.id,p.name]));

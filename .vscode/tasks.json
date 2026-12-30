@@ -30,6 +30,36 @@
 				"db:apply-public-status"
 			],
 			"problemMatcher": []
+		},
+		{
+			"label": "Supabase: Push-Datenbank vorbereiten",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"db:apply-push"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Supabase: Push-Schlüssel einmalig einrichten",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"push:setup-secrets"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Supabase: Push-Funktionen bereitstellen",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"push:deploy"
+			],
+			"problemMatcher": []
 		}
 	]
 	}
